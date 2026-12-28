@@ -1655,17 +1655,21 @@ ciz();
 const bekle = () => new Promise((r) => setTimeout(r, 30));
 (async () => {
   const yaz = (t) => { $('yukTxt').textContent = t; };
+  let indi = false;
   try {
     yaz('Üç boyutlu çizim kitaplığı indiriliyor…');
     const [THREE, o, r] = await Promise.all([import('three'), import('three/addons/controls/OrbitControls.js'), import('three/addons/geometries/RoundedBoxGeometry.js'),
       Promise.race([Promise.all(['600', '700', '800'].map((w) => document.fonts?.load(`${w} 20px "Atkinson Hyperlegible Next"`, 'AĞİŞ'))).catch(() => 0), new Promise((c) => setTimeout(c, 2500))])]);
-    yaz('Bilgisayar kuruluyor…'); await bekle();
+    indi = true; yaz('Bilgisayar kuruluyor…'); await bekle();
     const s = sahneKur(THREE, o.OrbitControls, r.RoundedBoxGeometry, { tuval: $('tuval'), alan: $('alan'), etiketEl: $('etiketler'), cizgiEl: $('cizgiler'), azHareket, tiklandi: (id, tuvalden) => { if (durum.bul) { if (tuvalden) bulTikla(id); } else if (id !== durum.secili) sec(id); } });
     s.hazirla(durum.mak); sahne3 = s; $('yuk').hidden = true; ciz(); yansit();
     $('tuval').addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
   } catch (h) {
     console.error(h); $('yuk').classList.add('hata');
-    yaz('Üç boyutlu görünüm bu tarayıcıda açılamadı. Parçaların anlatımını yandaki listeden okuyabilirsiniz. Sayfayı Chrome, Edge, Firefox ya da Safari’nin güncel sürümünde yeniden deneyin.');
+    let cizer = false; try { cizer = !!document.createElement('canvas').getContext('webgl2'); } catch { /* yok say */ }
+    yaz('Üç boyutlu görünüm açılamadı. Parçaların anlatımını yandaki listeden okuyabilirsiniz. ' + (!indi ? 'Çizim kitaplığı indirilemedi: internet bağlantısını denetleyip sayfayı yenileyin.'
+      : !cizer ? 'Bu tarayıcıda üç boyutlu çizim (WebGL) kapalı: tarayıcı ayarlarından donanım hızlandırmayı açın ya da başka bir tarayıcı deneyin.'
+        : 'Sayfayı yenileyin ya da Chrome, Edge, Firefox veya Safari’nin güncel sürümünde deneyin.'));
   }
 })();
 </script>
