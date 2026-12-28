@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Bilgisayarın içi</title>
+<meta name="description" content="Masaüstü ve laptopu açıp parçalarına tıklayarak öğreten, Türkçe ve etkileşimli üç boyutlu donanım dersi.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--mavi:#2f6fb7;--koyu:#12304f;--ink:#14212e;--ikinci:#4a5a69;--cizgi:#d3dbe3;--acik:#eef3f8;--vurgu:#ff5a1f;--sari:#ffd23f;font-size:16px}
+:root.buyuk{font-size:20px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:1.0625rem/1.5 "Atkinson Hyperlegible Next","Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+[hidden]{display:none!important}
+.gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 14px;border-radius:8px;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0;padding:0}
+ol,ul{list-style:none}
+header{display:flex;align-items:center;gap:12px 24px;padding:8px 20px;background:#fff}
+h1{font-size:1.5rem;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+.secim{display:flex;background:var(--acik);border-radius:10px;padding:3px}
+.secim button{min-height:44px;padding:0 20px;font-weight:700}
+.secim [aria-pressed=true]{background:var(--koyu);color:#fff}
+.sag{margin-left:auto;display:flex;gap:4px}
+.sag button{font-weight:600}.sag button:hover,.sag [aria-pressed=true]{background:var(--acik)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,29vw,460px)}
+:root.buyuk main{grid-template-columns:minmax(0,1fr) clamp(360px,34vw,560px)}
+.sahne{display:flex;flex-direction:column;background:var(--mavi);min-height:0}
+#alan{position:relative;flex:1;min-height:0;overflow:hidden}
+#tuval{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cizgiler{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cizgiler path{fill:none;stroke:#fff;stroke-width:1.6;opacity:.85}
+#cizgiler circle{fill:var(--vurgu);stroke:#fff;stroke-width:2}
+#etiketler{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.et{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;background:#fff;color:var(--ink);padding:0 12px 0 6px;min-height:36px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:1rem;border-radius:18px}
+.et::after{content:"";position:absolute;inset:-4px 0}
+.et b{min-width:26px;height:26px;border-radius:13px;background:var(--koyu);color:#fff;display:grid;place-items:center;font-size:.875rem;font-weight:700}
+.et:hover{background:var(--sari)}
+.dar .et{padding:0;min-height:30px;border-radius:15px;background:none}.dar .et span{display:none}.dar .et b{min-width:30px;height:30px;border-radius:15px;background:#fff;color:var(--ink);font-size:.9375rem}
+.dar .et::after{inset:-7px}
+.yakin{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.yakin button{width:44px;padding:0;background:var(--koyu);display:grid;place-items:center}
+.yakin svg{width:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#yuk{position:absolute;inset:0;display:grid;place-items:center;background:var(--mavi);color:#fff;padding:24px;text-align:center;font-size:1.1875rem}
+#yuk p{max-width:34em}
+.arac{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;padding:10px 16px;background:var(--koyu);color:#fff}
+.arac>div{display:flex;gap:4px}
+.arac button{font-weight:600}
+.adim{background:rgba(255,255,255,.12);border-radius:10px;padding:3px}
+.adim [aria-current]{background:var(--sari);color:var(--ink);font-weight:700}
+.ders button:hover:enabled{background:rgba(255,255,255,.14)}
+.ders [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--sari)}
+#panel{overflow-y:auto;padding:0 0 28px;background:#fff;overscroll-behavior:contain;outline:0}
+#panel>*{margin-inline:24px}
+.bas{padding:22px 0 16px}
+.bas h2{font-size:2rem;line-height:1.08;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
+.bas p{color:var(--ikinci);margin-top:8px}
+.bas .teknik{margin-top:4px;font-weight:600}
+.ust{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.no{background:var(--vurgu);color:#14212e;font-weight:800;padding:2px 12px;border-radius:15px;font-size:1.0625rem}.no small{font-size:.875rem;font-weight:600}
+.kapat{font-weight:600;margin-right:-14px;color:#1d5796}
+.kapat:hover{text-decoration:underline}
+.is{font-size:1.25rem;line-height:1.42;font-weight:600;text-wrap:pretty}
+.benzet{background:var(--sari);padding:12px 16px;border-radius:10px;margin-top:16px;font-size:1.125rem;line-height:1.4}
+dl{margin-top:20px}
+dl div+div{margin-top:14px}
+dt,h3{font-weight:700;font-size:1.0625rem;color:#1d5796}
+.soru{margin-top:22px;background:var(--koyu);color:#fff;border-radius:10px}
+.soru summary{padding:14px 16px;cursor:pointer;font-weight:700;font-size:1.125rem;line-height:1.35;list-style:none}
+.soru summary::-webkit-details-marker{display:none}
+.soru summary small{display:block;font-size:.9375rem;font-weight:600;color:var(--sari);margin-bottom:2px}
+.soru summary::after{content:"Cevabı göster";display:block;margin-top:8px;font-size:1rem;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.soru[open] summary::after{content:"Cevabı gizle"}
+.soru p{padding:0 16px 16px;font-size:1.125rem}
+.fark{margin-top:22px}
+.fark button{margin-top:10px;background:var(--acik);font-weight:600;padding:10px 14px;text-align:left;line-height:1.3}
+.fark button:hover{background:#dde8f3}
+.gez{display:flex;gap:8px;margin-top:24px}
+.gez button{flex:1;font-weight:700;background:var(--acik);min-height:48px}
+.gez .ana{background:var(--koyu);color:#fff;flex:1.6}
+.uyari{border:2px solid var(--vurgu);border-radius:10px;padding:10px 14px;font-size:1rem;line-height:1.42}
+.ilerleme{display:grid;gap:6px;margin-top:16px;font-weight:600;color:var(--ikinci);font-size:.9375rem}
+.ilerleme i{height:6px;border-radius:3px;background:var(--acik);overflow:hidden}
+.ilerleme u{display:block;height:100%;background:var(--vurgu)}
+.liste{margin-top:8px}
+.liste button{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:8px 10px;margin-inline:-10px;width:calc(100% + 20px);font-weight:700;line-height:1.25}
+.liste button:hover{background:var(--acik)}
+.liste b{flex:none;width:32px;height:32px;border-radius:16px;background:var(--koyu);color:#fff;display:grid;place-items:center;font-size:1rem}
+.liste span{flex:1}
+.liste small{display:block;font-weight:400;font-size:.9375rem;color:var(--ikinci)}
+.liste em{font-style:normal;font-weight:600;font-size:.875rem;color:#1a6b3c}
+.yol{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:14px}
+.yol span{background:var(--sari);border-radius:8px;padding:6px 12px;line-height:1.25}
+.yol svg{width:34px;flex:none;fill:none;stroke:var(--vurgu);stroke-width:3}
+.adimlar{margin-top:20px;counter-reset:a}
+.adimlar button{width:100%;text-align:left;font-weight:600}
+.adimlar button::before{counter-increment:a;content:counter(a) ". "}
+.adimlar [aria-current]{background:var(--acik);font-weight:800}
+.ipucu{font-size:1.5rem;line-height:1.3}
+.sonuc{margin-top:16px;border-radius:10px;font-size:1.0625rem}
+.sonuc.dogru{background:#d8f3e2;padding:12px 16px}.sonuc.yanlis{background:#fde1d9;padding:12px 16px}
+.puan{margin-top:16px;color:var(--ikinci)}
+.zor{margin-top:8px}.zor li{padding:8px 0;border-top:1px solid var(--cizgi);font-weight:600}
+@media (min-width:1700px){:root{font-size:18px}:root.buyuk{font-size:23px}}
+@media (max-width:1100px) and (min-width:761px){.arac{justify-content:center}}
+@media (max-width:760px){
+  header{padding:6px 12px;gap:10px}h1{font-size:1.125rem;flex:1}.secim button{padding:0 12px;min-height:44px}.sag{margin:0}#tam{display:none}
+  #buyut{font-size:0;padding:0;width:44px}#buyut::before{content:"A+";font-size:1.0625rem;font-weight:700}
+  main,:root.buyuk main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,58fr) minmax(0,42fr)}
+  .arac{padding:6px 8px;gap:4px}.arac>div{width:100%}.arac button{flex:1;padding:0 4px;min-height:44px;font-size:max(14px,.9375rem);line-height:1.15}
+  .adim{padding:0;background:none}.adim button{background:rgba(255,255,255,.12)}
+  #panel>*{margin-inline:16px}.bas{padding:14px 0 12px}.bas h2{font-size:1.625rem}.is{font-size:1.125rem}.ipucu{font-size:1.25rem}
+  :root.buyuk h1{font-size:1rem}:root.buyuk .secim button{padding:0 8px;font-size:1rem}
+  .yakin{right:8px;bottom:8px}.et{font-size:.9375rem}
+}
+@media (max-height:520px) and (min-width:560px){
+  header{padding:2px 12px}main,:root.buyuk main{grid-template-columns:minmax(0,1fr) minmax(250px,40vw);grid-template-rows:minmax(0,1fr)}
+  .arac{flex-wrap:nowrap;padding:3px 6px}.arac>div{width:auto}.arac button{padding:0 7px;font-size:14px;line-height:1.1}.bas{padding:10px 0}
+}
+@media (prefers-reduced-motion:no-preference){button{transition:background-color .15s}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <h1>Bilgisayarın içi</h1>
+  <div class="secim" role="group" aria-label="Bilgisayar türü"><button type="button" id="m-masaustu" aria-pressed="true">Masaüstü</button><button type="button" id="m-laptop" aria-pressed="false">Laptop</button></div>
+  <div class="sag"><button type="button" id="buyut" aria-pressed="false">Yazıyı büyüt</button><button type="button" id="tam" hidden>Tam ekran</button></div>
+</header>
+<main>
+  <section class="sahne" aria-label="Üç boyutlu model">
+    <div id="alan">
+      <canvas id="tuval" aria-label="Döndürülebilen bilgisayar modeli. Parçalar listeden de seçilebilir."></canvas>
+      <svg id="cizgiler" aria-hidden="true"></svg>
+      <div id="etiketler"></div>
+      <div class="yakin"><button type="button" id="yakin" aria-label="Yakınlaş"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="uzak" aria-label="Uzaklaş"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button type="button" id="ortala" aria-label="Görünümü ortala"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+      <div id="yuk"><p id="yukTxt" role="status">Sayfa hazırlanıyor…</p></div>
+    </div>
+    <div class="arac">
+      <div class="adim" role="group" aria-label="Görünüm"><button type="button" id="a0">Dışı</button><button type="button" id="a1">İçi</button><button type="button" id="a2">Parçalara ayır</button></div>
+      <div class="ders" role="group" aria-label="Ders araçları"><button type="button" id="etiket" aria-pressed="true">Etiketler</button><button type="button" id="akis" aria-pressed="false">Nasıl çalışır?</button><button type="button" id="bul" aria-pressed="false">Parçayı bul</button></div>
+    </div>
+  </section>
+  <aside id="panel" aria-label="Anlatım" tabindex="-1"></aside>
+</main>
+<p id="duyur" class="gizli" role="status"></p>
+<script type="module">
+// ===== 04-icerik.js =====
+// Ders içeriği. Metinleri buradan değiştirebilirsiniz.
+// is: ne işe yarar · benzet: günlük hayattan · yer: nasıl tanırsın · al: alırken bakılan değer
+// boz: bozulursa · soru/cevap: sınıfa sorulacak soru · ipucu: "Parçayı bul" ipucu · esi/fark: öteki bilgisayardaki karşılığı
+const MAKINE = {
+  masaustu: {
+    ad: 'Masaüstü',
+    dis: ['kasa', 'dugme', 'monitor', 'klavye', 'fare', 'portlar'],
+    ic: ['guckaynagi', 'anakart', 'islemci', 'sogutucu', 'ram', 'ekrankarti', 'ssd', 'hdd', 'fanlar', 'biospil', 'yuvalar', 'portlar', 'kablolar'],
+    giris: ['Bilgisayarı dışından tanıyalım. Sonra “İçi” düğmesiyle kasanın yan kapağını açın.', 'Kasanın içindeyiz. Bir parçaya tıklayın; yerinden çıkıp öne gelsin.', 'Parçalar yerlerinden dışarı çekildi. Bir parçaya tıklayın.'],
+    uyari: 'Gerçek bir kasayı açmadan önce bilgisayarı kapatın, fişini çekin ve kasanın metaline dokunup üzerinizdeki statik elektriği boşaltın.',
+  },
+  laptop: {
+    ad: 'Laptop',
+    dis: ['l-ekran', 'l-kamera', 'l-klavye', 'l-dokunmatik', 'l-portlar'],
+    ic: ['l-kapak', 'l-pil', 'l-anakart', 'l-islemci', 'l-sogutma', 'l-ram', 'l-ssd', 'l-wifi', 'l-hoparlor', 'l-sarj', 'l-portlar'],
+    giris: ['Laptopta ekran, klavye ve fare tek gövdededir. “İçi” düğmesi laptopu ters çevirip alt kapağını açar.', 'Laptop ters duruyor, alt kapağı açık. Bir parçaya tıklayın; yerinden çıkıp öne gelsin.', 'Parçalar yukarı doğru ayrıldı. Bir parçaya tıklayın.'],
+    uyari: 'Gerçek bir laptopu açmadan önce kapatın, şarj aletini çıkarın ve ilk iş olarak pilin anakarttaki bağlantısını ayırın.',
+  },
+};
+const ICERIK = {
+  kasa: { ad: 'Kasa', teknik: 'Bilgisayar kasası',
+    is: 'Bütün parçaları bir arada tutar; tozdan ve darbeden korur. Hava delikleri sayesinde içerisi serin kalır.',
+    benzet: 'Bir evin duvarları gibidir. İşi kendisi yapmaz, içindekileri korur.',
+    yer: 'Masanın üstünde ya da altında duran büyük kutu. Yan kapağı arkadaki iki vidayla açılır.',
+    al: 'Boyutu anakarta uymalı. İyi hava akışı ve kolay açılan kapak işinizi kolaylaştırır.',
+    boz: 'Kasa kolay bozulmaz; ama hava delikleri tozla tıkanırsa bilgisayar ısınır ve yavaşlar.',
+    soru: 'Kasanın kendisi “bilgisayar” mıdır?', cevap: 'Hayır. Kasa yalnızca kutudur; hesabı yapan parçalar içindedir.',
+    ipucu: 'Bütün parçaları içinde saklayan kutu hangisi?', esi: 'l-kapak', fark: 'Laptopta ayrı kasa yoktur; klavyenin altındaki ince gövde aynı işi görür.' },
+  dugme: { ad: 'Güç düğmesi', teknik: 'Ön panel ve ön girişler',
+    is: 'Bilgisayarı açar. Yanındaki USB ve kulaklık girişleri, sık takıp çıkardığımız aygıtlar içindir.',
+    benzet: 'Evin kapı zili gibi: basınca içeriye “uyan” haberi gider.',
+    yer: 'Kasanın ön yüzünde, üst tarafta. Güç düğmesinin çevresindeki ışık bilgisayar açıkken yanar.',
+    boz: 'Düğme çalışmazsa bilgisayar sağlam olsa bile açılmaz; önce kablosuna bakılır.',
+    soru: 'Bilgisayarı her zaman bu düğmeden mi kapatmalıyız?', cevap: 'Hayır. “Bilgisayarı kapat” komutunu kullanırız. Düğmeye uzun basmak zorla kapatır ve kaydedilmemiş işler kaybolabilir.',
+    ipucu: 'Bilgisayarı uyandırmak için nereye basarız?' },
+  monitor: { ad: 'Monitör', teknik: 'Çıkış birimi',
+    is: 'Bilgisayarın hazırladığı görüntüyü bize gösterir.',
+    benzet: 'Sinema perdesi gibidir: filmi o yapmaz, yalnızca gösterir.',
+    yer: 'Masadaki ekran. Kasaya HDMI ya da DisplayPort kablosuyla bağlanır.',
+    al: 'Boyut (inç) ve çözünürlük. Full HD ekranda 1920 × 1080 nokta vardır.',
+    boz: 'Ekran kararırsa önce fişine ve görüntü kablosuna bakılır; bilgisayar arkada çalışıyor olabilir.',
+    soru: 'Monitörü kapatınca bilgisayar da kapanır mı?', cevap: 'Hayır. Yalnızca görüntü gider, bilgisayar çalışmaya devam eder.',
+    ipucu: 'Görüntüyü bize gösteren çıkış birimi hangisi?', esi: 'l-ekran', fark: 'Laptopta ekran gövdeye menteşeyle bağlıdır.' },
+  klavye: { ad: 'Klavye', teknik: 'Giriş birimi',
+    is: 'Yazı yazmamızı ve bilgisayara komut vermemizi sağlar.',
+    benzet: 'Bilgisayarla konuşurken kullandığımız kalem gibidir.',
+    yer: 'Üzerinde harf ve rakam tuşları olan parça. Türkçe Q klavyede Ğ, Ü, Ş, İ, Ö ve Ç tuşları bulunur.',
+    al: 'Türkçe Q ya da F dizilimi, kablolu ya da kablosuz olması.',
+    boz: 'Üzerine sıvı dökülürse tuşlar takılır; hemen bağlantısı kesilip ters çevrilir.',
+    soru: 'Klavye giriş birimi mi, çıkış birimi mi?', cevap: 'Giriş birimi. Bilgi bizden bilgisayara gider.',
+    ipucu: 'Harfleri yazdığımız giriş birimi hangisi?', esi: 'l-klavye', fark: 'Laptopta klavye gövdenin içine yerleştirilmiştir.' },
+  fare: { ad: 'Fare', teknik: 'Mouse · Giriş birimi',
+    is: 'Ekrandaki oku hareket ettirir; tıklayarak seçim yaparız.',
+    benzet: 'Ekranın içine uzanan parmağımız gibidir.',
+    yer: 'Avuca sığan, üstünde iki düğme ve bir tekerlek olan parça. Altındaki ışık hareketi algılar.',
+    boz: 'İmleç takılıyorsa altındaki göz tozlanmış olabilir ya da kablosuz farenin pili bitmiştir.',
+    soru: 'Sağ tık ile sol tık arasındaki fark nedir?', cevap: 'Sol tık seçer ve açar. Sağ tık, o nesneyle yapılabilecek işlerin listesini gösterir.',
+    ipucu: 'Ekrandaki oku hangi parçayla hareket ettiririz?', esi: 'l-dokunmatik', fark: 'Laptopta farenin işini dokunmatik yüzey görür; istenirse fare de takılabilir.' },
+  portlar: { ad: 'Arka bağlantılar', teknik: 'Bağlantı noktaları · Portlar',
+    is: 'Klavye, fare, yazıcı, internet kablosu ve hoparlör buraya takılır.',
+    benzet: 'Evin kapıları gibi: her misafir kendine uyan kapıdan girer.',
+    yer: 'Kasanın arkasında, anakartın kenarında durur. Dikdörtgen olanlar USB, kareye yakın olan internet (Ethernet), renkli yuvarlaklar ses girişidir.',
+    al: 'Kaç USB girişi olduğu ve bunların hızı (USB 3 genellikle mavidir).',
+    boz: 'Fiş zorlanırsa içindeki uçlar eğilir. Girmiyorsa zorlamayın, ters tutuyor olabilirsiniz.',
+    soru: 'Ayrı ekran kartı varsa monitör buraya mı takılır?', cevap: 'Hayır, ekran kartının üstündeki çıkışa takılır. Buraya takılırsa ekran kartının gücü kullanılmaz ya da görüntü hiç gelmez.',
+    ipucu: 'USB, internet ve ses kabloları kasanın neresine takılır?', esi: 'l-portlar', fark: 'Laptopta girişler yan kenarlardadır ve sayıca azdır.' },
+  guckaynagi: { ad: 'Güç kaynağı', teknik: 'PSU · Power Supply Unit',
+    is: 'Prizdeki 230 volt elektriği, parçaların kullanabileceği 12, 5 ve 3,3 volta çevirir ve herkese dağıtır.',
+    benzet: 'Vücuttaki kalp gibi: herkese enerji pompalar.',
+    yer: 'Kasanın köşesinde duran, içinden kalın kablolar çıkan metal kutu. Elektrik fişi arkasına takılır.',
+    al: 'Gücü watt (W) ile ölçülür. Ofis bilgisayarına 400 W civarı yeterken oyun bilgisayarı 650 W ve üstünü isteyebilir.',
+    boz: 'Bilgisayar hiç açılmaz ya da aniden kapanır. Kapağı asla açılmaz: fişi çekilse bile içinde tehlikeli elektrik kalır.',
+    soru: 'Priz elektriği parçalara doğrudan verilse ne olurdu?', cevap: 'Parçalar yanardı. 230 volt, onların kullandığı gerilimin yaklaşık yirmi katıdır.',
+    ipucu: 'Prizden gelen elektriği parçalara uygun hâle getirip dağıtan hangisi?', esi: 'l-sarj', fark: 'Laptopta bu işi kablonun üzerindeki şarj adaptörü yapar; kutu gövdenin dışındadır.' },
+  anakart: { ad: 'Anakart', teknik: 'Motherboard',
+    is: 'Bütün parçaların takıldığı ve birbiriyle haberleştiği büyük karttır.',
+    benzet: 'Şehrin yolları gibi: her parça bir bina, üzerindeki ince çizgiler de yollardır.',
+    yer: 'Kasadaki en büyük kart. İşlemci, RAM ve ekran kartı bunun üstüne takılır.',
+    al: 'İşlemciyle uyumlu yuva (soket), RAM türü ve boyutu (ATX, mATX) birbirini tutmalıdır.',
+    boz: 'Bilgisayar açılmaz ya da bazı girişler çalışmaz. Çoğu zaman değiştirilmesi gerekir.',
+    soru: 'Anakart olmadan işlemci ile RAM çalışabilir mi?', cevap: 'Hayır. Aralarında bilgi ve elektrik taşıyacak yol kalmaz.',
+    ipucu: 'Öteki parçaların hepsi hangi büyük kartın üstüne takılır?', esi: 'l-anakart', fark: 'Laptopun anakartı küçüktür ve o modele özeldir; işlemci üstüne lehimlidir.' },
+  islemci: { ad: 'İşlemci', teknik: 'CPU · Merkezî İşlem Birimi',
+    is: 'Bilgisayarın beynidir. Bütün hesapları yapar ve komutları sırayla yerine getirir.',
+    benzet: 'Mutfaktaki aşçı gibi: tarifi okur, malzemeyi alır, yemeği hazırlar.',
+    yer: 'Anakartın üst kısmında, soğutucunun tam altındadır. Kare, metal kapaklı ve avuç içinden küçüktür.',
+    al: 'Çekirdek sayısı (aynı anda kaç iş) ve hızı (GHz). 8 çekirdek, sekiz aşçı gibi düşünülebilir.',
+    boz: 'Çok nadir bozulur. Fazla ısınırsa kendini yavaşlatır, sonunda bilgisayarı kapatır.',
+    soru: 'Soğutucusu olmadan çalıştırsak ne olur?', cevap: 'Saniyeler içinde aşırı ısınır ve zarar görmemek için bilgisayarı kapatır.',
+    ipucu: 'Bilgisayarın beyni sayılan, hesapları yapan parça hangisi? (Bir şeyin altında saklı.)', esi: 'l-islemci', fark: 'Laptop işlemcisi daha az elektrik harcar ve genellikle anakarta lehimlidir, sonradan değiştirilemez.' },
+  sogutucu: { ad: 'İşlemci soğutucusu', teknik: 'CPU Cooler',
+    is: 'İşlemcinin ısısını bakır borularla ince metal kanatlara taşır; fan da bu ısıyı üfleyip uzaklaştırır.',
+    benzet: 'Sıcak çorbaya üflemek gibi.',
+    yer: 'Anakartın üstündeki fanlı metal kule. İşlemci bunun altındadır, aralarında ısıyı ileten macun vardır.',
+    al: 'İşlemcinin yuvasına ve kasanın genişliğine uymalı; sessiz çalışması artıdır.',
+    boz: 'Fan durursa ya da tozlanırsa bilgisayar ısınır, gürültü yapar ve kendiliğinden kapanır.',
+    soru: 'Neden bu kadar çok ince metal kanat var?', cevap: 'Hava ne kadar geniş yüzeye değerse ısı o kadar çabuk uzaklaşır.',
+    ipucu: 'İşlemcinin üstünde durup onu serin tutan kule hangisi?', esi: 'l-sogutma', fark: 'Laptopta yer dar olduğu için kule yerine yassı bakır borular kullanılır.' },
+  ram: { ad: 'RAM', teknik: 'Geçici bellek · Random Access Memory',
+    is: 'O anda açık olan programları ve dosyaları tutar. Çok hızlıdır ama elektrik kesilince içindekiler silinir.',
+    benzet: 'Çalışma masası gibi: masa genişse aynı anda daha çok kitap açabilirsiniz. Gün sonunda masa toplanır.',
+    yer: 'İşlemcinin yanındaki uzun, ince çubuklar. Altındaki çentik ters takılmasını önler.',
+    al: 'Kapasitesi (GB) ve türü (DDR4, DDR5). Günlük kullanım için 8 GB alt sınır, 16 GB rahattır.',
+    boz: 'Bilgisayar bip sesi verir, açılmaz ya da mavi ekranla kapanır. Bazen çubuğu çıkarıp yeniden takmak yeter.',
+    soru: 'Kaydetmediğimiz yazı elektrik kesilince neden kaybolur?', cevap: 'Çünkü henüz RAM’dedir. Kaydedince diske yazılır ve kalıcı olur.',
+    ipucu: 'Elektrik kesilince içindekileri unutan parça hangisi?', esi: 'l-ram', fark: 'Laptop RAM’inin boyu yaklaşık yarısı kadardır (SO-DIMM); ikisi birbirinin yerine takılamaz.' },
+  ekrankarti: { ad: 'Ekran kartı', teknik: 'GPU · Grafik işlemci',
+    is: 'Ekranda gördüğümüz görüntüyü hazırlar. Oyun, video ve üç boyutlu çizimde yükü o taşır.',
+    benzet: 'Ressam gibi: işlemci neyin çizileceğini söyler, o da saniyede onlarca resim çizer.',
+    yer: 'Anakarta dik takılan, altında fanları olan büyük kart. Monitör kablosu arkasına takılır.',
+    al: 'Görüntü belleği (örneğin 8 GB) ve güç ihtiyacı. Yalnızca yazı ve internet için ayrı kart şart değildir.',
+    boz: 'Görüntü gelmez, renkler bozulur ya da ekranda çizgiler çıkar.',
+    soru: 'Ayrı ekran kartı olmayan bilgisayar görüntü verebilir mi?', cevap: 'Evet. Çoğu işlemcinin içinde küçük bir grafik birimi vardır; ona “tümleşik ekran kartı” denir.',
+    ipucu: 'Oyunlardaki görüntüyü hazırlayan büyük, fanlı kart hangisi?', esi: 'l-islemci', fark: 'Bu laptopta ayrı kart yoktur; grafik birimi işlemcinin içindedir. Oyun laptoplarında ayrıca bulunur.' },
+  ssd: { ad: 'SSD', teknik: 'Kalıcı depolama · M.2 NVMe',
+    is: 'Dosyaları, programları ve işletim sistemini kalıcı olarak saklar. Hareketli parçası olmadığı için çok hızlı ve sessizdir.',
+    benzet: 'Düzenli bir dolap gibi: aradığınızı hemen bulursunuz, elektrik gitse de yerinde durur.',
+    yer: 'Anakarta yatık takılan, sakız paketi boyunda küçük kart. Bazı SSD’ler ise ince bir kutu biçimindedir (2,5 inç).',
+    al: 'Kapasite (512 GB, 1 TB). İşletim sistemi SSD’deyse bilgisayar çok daha çabuk açılır.',
+    boz: 'Dosyalara ulaşılamaz ya da bilgisayar açılışta işletim sistemini bulamaz. Önemli dosyaların yedeği olmalıdır.',
+    soru: 'RAM ile SSD ikisi de GB ile ölçülür. Fark nedir?', cevap: 'RAM geçicidir, çalışma masasıdır. SSD kalıcıdır, dolaptır.',
+    ipucu: 'Dosyaları saklayan, hareketli parçası olmayan küçük kart hangisi?', esi: 'l-ssd', fark: 'Aynı tür M.2 SSD laptoplarda da kullanılır.' },
+  hdd: { ad: 'Sabit disk', teknik: 'HDD · Hard Disk',
+    is: 'Dosyaları dönen parlak disklerin üstüne mıknatısla yazar. SSD’den yavaştır ama aynı paraya daha çok yer verir.',
+    benzet: 'Pikap gibi: plak döner, kol istenen yere gidip okur.',
+    yer: 'Kasanın alt ön tarafındaki yuvada duran ağır, metal kutu. Burada görmek için kapağı açıldı; gerçekte hiç açılmaz.',
+    al: 'Kapasite (TB) ve dönüş hızı (dakikada 5400 ya da 7200 devir).',
+    boz: 'Tıkırtı duyulur, dosyalar geç açılır. Hemen yedek alınır. Çalışırken sarsmak diski bozabilir.',
+    soru: 'Bilgisayarın içinde neden hem SSD hem sabit disk olsun?', cevap: 'Programlar hızlı olan SSD’de, çok yer kaplayan fotoğraf ve videolar sabit diskte durabilir.',
+    ipucu: 'İçinde pikap gibi dönen diskler bulunan parça hangisi?', esi: 'l-ssd', fark: 'Yeni laptoplarda sabit disk yerine SSD kullanılır; daha hafiftir ve sarsıntıya dayanıklıdır.' },
+  fanlar: { ad: 'Kasa fanları', teknik: 'Havalandırma',
+    is: 'Öndekiler serin havayı içeri çeker, arkadaki ısınan havayı dışarı atar.',
+    benzet: 'Karşılıklı iki pencere açıp evi havalandırmak gibi.',
+    yer: 'Kasanın önünde ve arkasında duran pervaneler.',
+    al: 'Çapı (genellikle 120 mm) ve ses düzeyi.',
+    boz: 'Kasanın içi ısınır, bilgisayar yavaşlar. Uğultu çoğu zaman tozdandır.',
+    soru: 'Kasayı duvara iyice yaslarsak ne olur?', cevap: 'Arkadan çıkan sıcak hava uzaklaşamaz, bilgisayar ısınır.',
+    ipucu: 'Serin havayı içeri alıp sıcak havayı dışarı atan pervaneler hangisi?', esi: 'l-sogutma', fark: 'Laptopta genellikle tek ya da iki ince fan vardır; havayı alttan alıp kenardan üfler.' },
+  biospil: { ad: 'BIOS pili', teknik: 'CMOS pili · CR2032',
+    is: 'Fiş çekiliyken bile saati çalıştırır ve temel ayarları korur.',
+    benzet: 'Duvar saatinin pili gibi: ev elektriksiz kalsa da saat işler.',
+    yer: 'Anakartın üstündeki madeni para biçimli, 3 voltluk pil.',
+    boz: 'Pil bitince bilgisayar her açılışta tarih ve saati yanlış gösterir. Değiştirmesi kolay ve ucuzdur.',
+    soru: 'Bilgisayarın saati her gün geri kalıyorsa ilk neye bakarız?', cevap: 'BIOS piline. Birkaç yılda bir değişmesi gerekebilir.',
+    ipucu: 'Fiş çekiliyken saati kim çalıştırıyor?', esi: 'l-anakart', fark: 'Laptop anakartında da küçük bir saat pili bulunabilir; bu modelde sarı kılıflı olan odur.' },
+  yuvalar: { ad: 'Genişleme yuvaları', teknik: 'PCI Express · PCIe',
+    is: 'Bilgisayara yeni kart eklemeye yarar: ekran kartı, ses kartı, Wi-Fi kartı.',
+    benzet: 'Duvardaki boş prizler gibi: ihtiyaç oldukça yeni aygıt takılır.',
+    yer: 'Anakartın alt yarısındaki uzun, yatay yarıklar. En uzunu ekran kartı içindir.',
+    al: 'Kaç yuva olduğu ve uzunluğu (x1, x16).',
+    boz: 'Takılı kart görünmez. Kart çıkarılıp yeniden yerine oturtulur.',
+    soru: 'Kablosuz interneti olmayan masaüstüne nasıl Wi-Fi ekleriz?', cevap: 'Boş yuvaya Wi-Fi kartı takarak ya da USB Wi-Fi alıcısı kullanarak.',
+    ipucu: 'Yeni bir kart eklemek istersek nereye takarız?', esi: 'l-wifi', fark: 'Laptopta bu uzun yuvalar yoktur; yalnızca küçük M.2 yuvaları bulunur.' },
+  kablolar: { ad: 'Kablolar', teknik: 'Güç ve veri kabloları',
+    is: 'Siyah kalın demetler elektrik, ince kırmızı kablo ise sabit diskin verisini (SATA) taşır.',
+    benzet: 'Vücuttaki damarlar ve sinirler gibi: biri enerji, öteki haber taşır.',
+    yer: 'Güç kaynağından çıkıp anakarta, ekran kartına ve diske giden kablolar.',
+    boz: 'Yerinden oynayan bir kablo, bozuk parça gibi görünebilir. İlk kontrol edilecek yer burasıdır.',
+    soru: 'Kablolar neden düzgün toplanır?', cevap: 'Hava rahat dolaşsın, fanlara takılmasın ve arıza ararken kolay görülsün diye.',
+    ipucu: 'Parçalar arasında elektrik ve veri taşıyan hangisi?' },
+
+  'l-ekran': { ad: 'Ekran', teknik: 'Çıkış birimi',
+    is: 'Görüntüyü gösterir. İnce bir kabloyla menteşenin içinden anakarta bağlanır.',
+    benzet: 'Kitap kapağı gibi açılıp kapanan bir pencere.',
+    yer: 'Laptopun açılan üst yarısı.',
+    al: 'Boyut (14 ya da 15,6 inç) ve çözünürlük.',
+    boz: 'Kapakla gövde arasında unutulan kalem bile ekranı kırabilir. Kapatmadan önce klavyenin üstüne bakın.',
+    soru: 'Laptopa ikinci bir ekran bağlanabilir mi?', cevap: 'Evet. HDMI ya da USB-C girişinden monitör veya projeksiyon bağlanır.',
+    ipucu: 'Görüntüyü gösteren kısım hangisi?', esi: 'monitor', fark: 'Masaüstünde monitör ayrı bir aygıttır, kolayca değiştirilir.' },
+  'l-kamera': { ad: 'Kamera ve mikrofon', teknik: 'Webcam · Giriş birimi',
+    is: 'Görüntülü görüşmede karşıya görüntümüzü ve sesimizi gönderir.',
+    benzet: 'Bilgisayarın gözü ve kulağı.',
+    yer: 'Ekranın üst kenarının ortasındaki küçük yuvarlak. Çalışırken yanındaki ışık yanar.',
+    boz: 'Görüntü yoksa önce kamera örtüsüne ve programın izinlerine bakılır.',
+    soru: 'Kamera ışığı biz kullanmazken yanıyorsa ne yaparız?', cevap: 'Hangi programın kamerayı kullandığına bakar, gerekmiyorsa kapatırız.',
+    ipucu: 'Görüntülü görüşmede bizi gören parça hangisi?' },
+  'l-klavye': { ad: 'Klavye', teknik: 'Giriş birimi',
+    is: 'Yazı yazmamızı sağlar. Fn tuşu ile üst sıradaki tuşlar ses ve parlaklık gibi işleri de yapar.',
+    benzet: 'Bilgisayarla konuşurken kullandığımız kalem.',
+    yer: 'Gövdenin üst yüzünde. Tuşları alçaktır; sağdaki sayı tuşları çoğu modelde yoktur.',
+    boz: 'Üstüne dökülen sıvı doğrudan altındaki anakarta iner. Hemen kapatılır, şarjdan çekilir ve ters çevrilir.',
+    soru: 'Laptopun yanında çay içmek neden risklidir?', cevap: 'Klavyenin hemen altında anakart vardır; sıvı ona ulaşırsa bilgisayar bozulabilir.',
+    ipucu: 'Harfleri nereden yazarız?', esi: 'klavye', fark: 'Masaüstünde klavye ayrıdır; bozulursa yenisi hemen takılır.' },
+  'l-dokunmatik': { ad: 'Dokunmatik yüzey', teknik: 'Touchpad · Giriş birimi',
+    is: 'Farenin yerini tutar. Parmağımızı sürükleyince imleç hareket eder.',
+    benzet: 'Avuç içi kadar bir masa ve görünmez bir fare.',
+    yer: 'Klavyenin önündeki düz dikdörtgen.',
+    boz: 'Çalışmıyorsa çoğu zaman bir tuşla yanlışlıkla kapatılmıştır.',
+    soru: 'Sayfayı dokunmatik yüzeyle nasıl kaydırırız?', cevap: 'İki parmağımızı birlikte yukarı ya da aşağı sürükleyerek.',
+    ipucu: 'Laptopta farenin işini hangi parça görür?', esi: 'fare', fark: 'Masaüstünde bu işi ayrı bir fare yapar.' },
+  'l-portlar': { ad: 'Yan bağlantılar', teknik: 'Portlar',
+    is: 'USB bellek, monitör, projeksiyon ve kulaklık buraya takılır.',
+    benzet: 'Küçük bir evin az sayıdaki kapısı.',
+    yer: 'Gövdenin sağ ve sol kenarlarında. Bu modelde iki USB, bir HDMI ve bir kulaklık girişi var.',
+    al: 'Projeksiyona bağlanacaksa HDMI olup olmadığı. Yoksa USB-C çevirici gerekir.',
+    boz: 'Fiş takılıyken laptopu çekmek girişi kırabilir; tamiri zordur.',
+    soru: 'USB girişi yetmezse ne yaparız?', cevap: 'USB çoklayıcı takarız.',
+    ipucu: 'USB belleği nereye takarız?', esi: 'portlar', fark: 'Masaüstünde girişler arkadadır ve sayıca daha çoktur.' },
+  'l-kapak': { ad: 'Alt kapak', teknik: 'Gövde altı',
+    is: 'İçerideki parçaları korur. Üstündeki yarıklardan fan serin hava çeker.',
+    benzet: 'Saatin arka kapağı gibi.',
+    yer: 'Laptopun masaya bakan yüzü. Küçük vidalarla tutturulur, lastik ayakları vardır.',
+    boz: 'Yatakta ya da minderde kullanınca hava yarıkları kapanır ve laptop ısınır.',
+    soru: 'Laptopu yorganın üstünde kullanmak neden iyi değildir?', cevap: 'Alttaki hava delikleri kapanır, fan soğuk hava alamaz.',
+    ipucu: 'Hava yarıkları ve lastik ayakları olan, içini koruyan parça hangisi?', esi: 'kasa', fark: 'Masaüstünde kasanın yan kapağı iki vidayla açılır ve içeride el sığacak yer vardır.' },
+  'l-pil': { ad: 'Pil', teknik: 'Lityum-iyon batarya',
+    is: 'Elektriği depolar; laptop prize takılı değilken de çalışır.',
+    benzet: 'Yanımızda taşıdığımız su matarası gibi: dolu çıkarız, içtikçe azalır.',
+    yer: 'Gövdenin ön yarısını kaplayan, yassı ve en büyük parça.',
+    al: 'Kapasitesi watt-saat (Wh) ile ölçülür. Büyüdükçe süre de ağırlık da artar.',
+    boz: 'Yaşlandıkça çabuk biter. Şişerse kapağı ya da dokunmatik yüzeyi kaldırır: hemen kullanmayı bırakın, delmeyin, yetkili servise götürün.',
+    soru: 'Laptopu açan kişi neden önce pil bağlantısını ayırır?', cevap: 'Şarj çekilse de pil anakarta elektrik vermeyi sürdürür; kısa devre olabilir.',
+    ipucu: 'Priz yokken laptopu çalıştıran parça hangisi?', esi: 'guckaynagi', fark: 'Masaüstünde pil yoktur; elektrik kesilince bilgisayar anında kapanır.' },
+  'l-anakart': { ad: 'Anakart', teknik: 'Motherboard',
+    is: 'Bütün parçaları birbirine bağlar.',
+    benzet: 'Küçük bir kasabanın yolları: her şey sıkışık ama bağlantılı.',
+    yer: 'Üst yarıdaki mavi kart. Biçimi fana yer açacak şekilde kesilmiştir. Sarı kılıflı yuvarlak parça saat pilidir.',
+    boz: 'Tamiri pahalıdır, çünkü işlemci de üstünde lehimlidir.',
+    soru: 'Bir laptopun anakartı başka marka laptopa takılır mı?', cevap: 'Hayır. Her model için ayrı biçimde üretilir.',
+    ipucu: 'Bütün parçaları birbirine bağlayan kart hangisi?', esi: 'anakart', fark: 'Masaüstü anakartları standart boyuttadır; ayrı satın alınıp değiştirilebilir.' },
+  'l-islemci': { ad: 'İşlemci ve grafik birimi', teknik: 'CPU + tümleşik GPU',
+    is: 'Hesapları yapar. Bu laptopta görüntüyü de aynı yonga hazırlar.',
+    benzet: 'Hem aşçılık hem garsonluk yapan bir usta gibi.',
+    yer: 'Bakır plakanın altında. Üstünde metal kapak yoktur, parlak yonga doğrudan görünür.',
+    al: 'Çekirdek sayısı ve ne kadar elektrik harcadığı. Az harcayan işlemciyle pil uzun gider.',
+    boz: 'Lehimli olduğu için genellikle anakartla birlikte değişir.',
+    soru: 'Laptop alırken işlemciyi neden baştan doğru seçmeliyiz?', cevap: 'Çünkü sonradan değiştirilemez.',
+    ipucu: 'Hesapları da görüntüyü de hazırlayan yonga hangisi? (Bakırın altında saklı.)', esi: 'islemci', fark: 'Masaüstünde işlemci yuvasından çıkarılıp değiştirilebilir, görüntü için ayrı kart takılabilir.' },
+  'l-sogutma': { ad: 'Soğutma', teknik: 'Isı borusu ve fan',
+    is: 'Bakır borular işlemcinin ısısını kenara taşır, fan da sıcak havayı dışarı üfler.',
+    benzet: 'Kalorifer borusunun tersi: ısıyı içeriye değil, dışarıya taşır.',
+    yer: 'İşlemcinin üstünden fana uzanan bakır borular ve yassı fan.',
+    boz: 'Fan tozlanınca uğuldar, laptop ısınır ve yavaşlar.',
+    soru: 'Laptop neden masaüstünden daha kolay ısınır?', cevap: 'Parçalar dar yere sıkışmıştır; havanın dolaşacağı yer azdır.',
+    ipucu: 'İşlemcinin ısısını borularla taşıyıp dışarı üfleyen hangisi?', esi: 'sogutucu', fark: 'Masaüstünde yer bol olduğu için kule biçiminde büyük soğutucu kullanılır.' },
+  'l-ram': { ad: 'RAM', teknik: 'Geçici bellek · SO-DIMM',
+    is: 'Açık programları tutar. Elektrik kesilince içindekiler silinir.',
+    benzet: 'Çalışma masası: genişse aynı anda çok iş yapılır.',
+    yer: 'Anakartta yatık duran küçük kart. İki yanındaki metal mandal onu tutar.',
+    al: 'Kapasite ve tür. Bazı ince laptoplarda lehimlidir, sonradan artırılamaz; almadan önce sorun.',
+    boz: 'Laptop açılmaz ya da sık sık donar.',
+    soru: 'Çok sayıda sekme açınca laptop neden yavaşlar?', cevap: 'Her sekme RAM’de yer kaplar. Yer bitince bilgisayar yavaş olan diski kullanmaya başlar.',
+    ipucu: 'Açık programları tutan, kapanınca unutan küçük kart hangisi?', esi: 'ram', fark: 'Masaüstü RAM’i yaklaşık iki kat uzundur ve dik takılır.' },
+  'l-ssd': { ad: 'SSD', teknik: 'Kalıcı depolama · M.2 NVMe',
+    is: 'İşletim sistemini, programları ve dosyaları saklar.',
+    benzet: 'Her şeyin yerinde durduğu bir dolap.',
+    yer: 'Pile yakın duran ince uzun kart. Ucundaki tek vidayla tutulur.',
+    al: 'Kapasite: 512 GB çoğu öğrenciye yeter.',
+    boz: 'Bilgisayar açılışta işletim sistemini bulamaz. Yedek alma alışkanlığı burada işe yarar.',
+    soru: 'Laptop bozulursa dosyalarımız kaybolur mu?', cevap: 'SSD sağlamsa kaybolmaz; başka bilgisayara takılıp okunabilir. Disk şifreliyse kurtarma anahtarı gerekir. Yine de yedek şarttır.',
+    ipucu: 'Fotoğraflarımız laptop kapalıyken nerede durur?', esi: 'ssd', fark: 'Masaüstünde yanına ayrıca sabit disk de takılabilir.' },
+  'l-wifi': { ad: 'Wi-Fi kartı', teknik: 'Kablosuz ağ ve Bluetooth',
+    is: 'Laptopu kablosuz internete ve Bluetooth aygıtlarına bağlar.',
+    benzet: 'Telsiz gibi: havadan konuşur, havadan dinler.',
+    yer: 'Köşedeki en küçük kart. Üstünden siyah ve beyaz iki ince anten kablosu çıkar.',
+    boz: 'Kablosuz ağlar listede görünmez. Önce uçak modunun kapalı olduğuna bakılır.',
+    soru: 'Anten kabloları nereye gider?', cevap: 'Çoğu laptopta ekranın çevresine. Yüksekte ve açıkta oldukları için sinyali daha iyi alırlar.',
+    ipucu: 'İnternete kablosuz bağlanmamızı sağlayan küçük kart hangisi?', esi: 'yuvalar', fark: 'Masaüstünde Wi-Fi anakartta hazır olabilir ya da genişleme yuvasına kart takılır.' },
+  'l-hoparlor': { ad: 'Hoparlörler', teknik: 'Çıkış birimi',
+    is: 'Sesi duymamızı sağlar. Sağda ve solda birer tane vardır.',
+    benzet: 'Bilgisayarın sesi, yani ağzı.',
+    yer: 'Pilin iki yanındaki küçük kutular.',
+    boz: 'Ses yoksa önce sesin kapalı olup olmadığına ve kulaklığın takılı kalıp kalmadığına bakılır.',
+    soru: 'Hoparlör giriş birimi mi, çıkış birimi mi?', cevap: 'Çıkış birimi. Bilgi bilgisayardan bize gelir.',
+    ipucu: 'Müziği duymamızı sağlayan parçalar hangisi?' },
+  'l-sarj': { ad: 'Şarj girişi', teknik: 'DC girişi',
+    is: 'Adaptörden gelen elektriği anakarta iletir; hem laptop çalışır hem pil dolar.',
+    benzet: 'Arabanın yakıt kapağı gibi.',
+    yer: 'Kenardaki küçük giriş ve ona bağlı kırmızı siyah kablo. Birçok yeni laptop USB-C ile şarj olur.',
+    al: 'Adaptörün voltu aynı, watt değeri en az laptopun istediği kadar olmalıdır.',
+    boz: 'Kablo oynatınca şarj gidip geliyorsa giriş gevşemiştir.',
+    soru: 'Başka bir laptopun adaptörünü takabilir miyiz?', cevap: 'Yalnızca ucu ve voltu aynıysa ve watt değeri yetiyorsa. Emin değilsek takmayız.',
+    ipucu: 'Adaptörün fişi nereye girer?', esi: 'guckaynagi', fark: 'Masaüstünde 230 volt doğrudan kasanın içindeki güç kaynağına gelir.' },
+};
+// "Nasıl çalışır?": düğmeye basınca neler olur
+const AKIS = {
+  masaustu: [
+    { p: ['guckaynagi', 'anakart'], b: 'Elektrik gelir', m: 'Düğmeye basarız. Güç kaynağı priz elektriğini düşürür, anakart da parçalara dağıtır. Fanlar dönmeye başlar.' },
+    { p: ['anakart', 'islemci'], b: 'Parçalar yoklanır', m: 'Anakarttaki BIOS/UEFI yazılımı çalışır. İşlemci, RAM ve diskler yerinde mi diye bakar.' },
+    { p: ['ssd', 'ram'], b: 'İşletim sistemi yüklenir', m: 'Windows gibi işletim sistemi SSD’de durur. Çalışmak için oradan RAM’e kopyalanır. Dolaptan masaya kitap almak gibi.' },
+    { p: ['ram', 'islemci'], b: 'İşlemci çalışır', m: 'İşlemci komutları RAM’den alır, hesabı yapar, sonucu RAM’e geri yazar. Bu gidiş geliş saniyede milyarlarca kez olur.' },
+    { p: ['islemci', 'ekrankarti'], b: 'Görüntü hazırlanır', m: 'İşlemci ekranda ne olacağını söyler. Ekran kartı her noktanın rengini hesaplar.' },
+    { p: ['ekrankarti', 'monitor'], genis: true, b: 'Ekranda görürüz', m: 'Hazır görüntü kabloyla monitöre gider. Bütün bunlar birkaç saniyede biter ve masaüstü karşımıza gelir.' },
+  ],
+  laptop: [
+    { p: ['l-pil', 'l-anakart'], b: 'Elektrik pilden gelir', m: 'Prize takılı değilse elektriği pil verir. Anakart bunu parçalara dağıtır.' },
+    { p: ['l-anakart', 'l-islemci'], b: 'Parçalar yoklanır', m: 'BIOS/UEFI yazılımı işlemciyi, RAM’i ve SSD’yi kontrol eder.' },
+    { p: ['l-ssd', 'l-ram'], b: 'İşletim sistemi yüklenir', m: 'İşletim sistemi SSD’den RAM’e kopyalanır. Dolaptan masaya kitap almak gibi.' },
+    { p: ['l-ram', 'l-islemci'], b: 'İşlemci çalışır', m: 'İşlemci komutları RAM’den alır, hesabı yapar, sonucu geri yazar. İçindeki grafik birimi de görüntüyü hazırlar.' },
+    { p: ['l-islemci', 'l-sogutma'], b: 'Isı dışarı atılır', m: 'Çalışan işlemci ısınır. Bakır borular ısıyı kenara taşır, fan dışarı üfler. Görüntü ise menteşedeki ince kabloyla ekrana gider.' },
+  ],
+};
+
+function sahneKur(THREE, OrbitControls, RoundedBoxGeometry, secenek) {
+// ===== 01-temel.js =====
+// Ortak araçlar: malzemeler, dokular, geometri yardımcıları. Birim: santimetre.
+const PI = Math.PI;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const kis = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ara = (a, b, k) => a + (b - a) * k;
+const yumusak = (t) => { t = kis(t); return t * t * t * (t * (t * 6 - 15) + 10); };
+let tohum = 7;
+const rast = () => { tohum = (tohum * 16807) % 2147483647; return tohum / 2147483647; };
+
+const malz = (renk, puruz = 0.5, metal = 0, ek = {}) =>
+  new THREE.MeshStandardMaterial({ color: renk, roughness: puruz, metalness: metal, ...ek });
+const M = {
+  boya: malz('#eef0f1', 0.55, 0.05),          // kasa boyası
+  boyaIc: malz('#c3c8cd', 0.6, 0.1),
+  grafit: malz('#3a3f46', 0.5, 0.15),
+  siyah: malz('#1d1f23', 0.5, 0.05),
+  siyahMat: malz('#26282c', 0.85, 0),
+  siyahPar: malz('#111215', 0.18, 0.1),
+  gri: malz('#8d939a', 0.55, 0.1),
+  celik: malz('#c9ced3', 0.3, 0.9),
+  celikMat: malz('#aeb4ba', 0.5, 0.75),
+  alu: malz('#d5d9dd', 0.36, 0.8),
+  altin: malz('#e6b64a', 0.28, 0.9),
+  bakir: malz('#cf7d4a', 0.28, 0.9),
+  pcb: malz('#11624c', 0.5, 0.05),
+  pcbMavi: malz('#155a78', 0.5, 0.05),
+  krem: malz('#f0ead8', 0.6, 0),
+  beyaz: malz('#ffffff', 0.55, 0),
+  mavi: malz('#2467b3', 0.45, 0),
+  sari: malz('#f2c230', 0.5, 0),
+  kirmizi: malz('#d23b2c', 0.5, 0),
+  turuncu: malz('#ff5a1f', 0.45, 0),
+  kanat: malz('#4a525c', 0.45, 0.05, { side: THREE.DoubleSide }),
+  kanatAcik: malz('#dfe4e8', 0.45, 0.05, { side: THREE.DoubleSide }),
+  laptop: malz('#b9bfc6', 0.42, 0.55),
+  laptopKoyu: malz('#8a9199', 0.5, 0.45),
+  isikMavi: malz('#7cc4ff', 0.4, 0, { emissive: '#3f9dff', emissiveIntensity: 0.9 }),
+  isikYesil: malz('#8dffb0', 0.4, 0, { emissive: '#28d467', emissiveIntensity: 1 }),
+};
+
+// ---- dokular ----
+function doku(g, y, ciz, ek = {}) {
+  const c = document.createElement('canvas');
+  c.width = g; c.height = y;
+  ciz(c.getContext('2d'), g, y);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  Object.assign(t, ek);
+  return t;
+}
+const YAZI = '"Atkinson Hyperlegible Next","Segoe UI",Roboto,Arial,sans-serif';
+// Baskı devre: ince yollar, delikler
+function devre(x, g, y, renk, cizgi, adet) {
+  x.fillStyle = renk; x.fillRect(0, 0, g, y);
+  x.strokeStyle = cizgi; x.lineCap = 'round';
+  for (let i = 0; i < adet; i++) {
+    let px = rast() * g, py = rast() * y;
+    const demet = 1 + Math.floor(rast() * 5), yatay = rast() > 0.5;
+    const u1 = 30 + rast() * g * 0.18, k = 10 + rast() * 40, u2 = 30 + rast() * g * 0.15, yon = rast() > 0.5 ? 1 : -1;
+    x.lineWidth = 1.4;
+    for (let d = 0; d < demet; d++) {
+      const o = d * 5;
+      x.beginPath();
+      if (yatay) { x.moveTo(px, py + o); x.lineTo(px + u1, py + o); x.lineTo(px + u1 + k, py + o + k * yon); x.lineTo(px + u1 + k + u2, py + o + k * yon); }
+      else { x.moveTo(px + o, py); x.lineTo(px + o, py + u1); x.lineTo(px + o + k * yon, py + u1 + k); x.lineTo(px + o + k * yon, py + u1 + k + u2); }
+      x.stroke();
+    }
+  }
+  for (let i = 0; i < adet * 3; i++) {
+    x.fillStyle = 'rgba(222,190,110,.55)';
+    x.beginPath(); x.arc(rast() * g, rast() * y, 1.8, 0, 7); x.fill();
+  }
+}
+
+// ---- geometri ----
+function ag(geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
+  return m;
+}
+const kutu = (g, y, d, mat, px = 0, py = 0, pz = 0, r = 0, s = 2) =>
+  ag(r ? new RoundedBoxGeometry(g, y, d, s, Math.min(r, g / 2.01, y / 2.01, d / 2.01)) : new THREE.BoxGeometry(g, y, d), mat, px, py, pz);
+// eksen: 'x' | 'y' | 'z'
+const silindir = (r, u, mat, px = 0, py = 0, pz = 0, eksen = 'y', dilim = 28, r2 = r) =>
+  ag(new THREE.CylinderGeometry(r2, r, u, dilim), mat, px, py, pz, eksen === 'z' ? PI / 2 : 0, 0, eksen === 'x' ? PI / 2 : 0);
+function boru(noktalar, r, mat, parca = 48, dilim = 10) {
+  return ag(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(noktalar, false, 'centripetal'), parca, r, dilim), mat);
+}
+function levha(g, y, kal, r, delikler, mat, egri = 10) { // XY düzleminde, z: 0..kal, merkezli
+  const s = new THREE.Shape(), a = g / 2, b = y / 2;
+  s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.absarc(a - r, -b + r, r, -PI / 2, 0);
+  s.lineTo(a, b - r); s.absarc(a - r, b - r, r, 0, PI / 2);
+  s.lineTo(-a + r, b); s.absarc(-a + r, b - r, r, PI / 2, PI);
+  s.lineTo(-a, -b + r); s.absarc(-a + r, -b + r, r, PI, PI * 1.5);
+  for (const d of delikler) {
+    const h = new THREE.Path();
+    if (d.r) h.absarc(d.x, d.y, d.r, 0, PI * 2, true);
+    else {
+      const [x0, x1, y0, y1] = [d.x - d.g / 2, d.x + d.g / 2, d.y - d.h / 2, d.y + d.h / 2];
+      h.moveTo(x0, y0); h.lineTo(x0, y1); h.lineTo(x1, y1); h.lineTo(x1, y0); h.closePath();
+    }
+    s.holes.push(h);
+  }
+  return ag(new THREE.ExtrudeGeometry(s, { depth: kal, bevelEnabled: false, curveSegments: egri }), mat);
+}
+// Düz etiket: dokulu ince yüzey (z yönüne bakar)
+function etiketYuzey(g, y, tex, px, py, pz, rx = 0, ry = 0, rz = 0, ek = {}) {
+  const m = ag(new THREE.PlaneGeometry(g, y), malz('#ffffff', 0.6, 0, { map: tex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, ...ek }), px, py, pz, rx, ry, rz);
+  m.userData.golgesiz = true;
+  return m;
+}
+function kanatGeo(r0, r1, adet, derin, egim, yon = 1) {
+  const p = [], ix = [], nu = 6, nv = 6;
+  for (let k = 0; k < adet; k++) {
+    const b = p.length / 3;
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+      const u = i / nu, v = j / nv - 0.5, r = ara(r0, r1, u);
+      const a = (k / adet) * PI * 2 + yon * (0.55 * u + v * ((PI * 2) / adet) * ara(0.95, 0.82, u));
+      p.push(r * Math.cos(a), r * Math.sin(a), v * derin * egim * ara(1, 0.8, u) + 0.06 * Math.cos(v * PI) * derin);
+    }
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+      const q = b + i * (nv + 1) + j;
+      ix.push(q, q + 1, q + nv + 1, q + 1, q + nv + 2, q + nv + 1);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((p.length / 3) * 2), 2));
+  g.setIndex(ix); g.computeVertexNormals();
+  return g;
+}
+// Fan: ekseni z, merkezde. Pervane ayrı döner.
+const fanlar = [];
+function fan(boy, kal, { cerceve = M.siyahMat, pervane = M.kanat, kanat = 9, kose = 0.7 } = {}) {
+  const g = new THREE.Group(), R = boy / 2 - 0.3;
+  if (cerceve) {
+    const d = boy / 2 - 0.75, delik = [{ x: 0, y: 0, r: R }];
+    if (boy > 7) for (const sx of [-1, 1]) for (const sy of [-1, 1]) delik.push({ x: sx * d, y: sy * d, r: 0.22 });
+    const c = levha(boy, boy, kal, kose, delik, cerceve, 20); c.position.z = -kal / 2; g.add(c);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * PI * 2 + 0.4;
+      g.add(ag(new THREE.BoxGeometry(R, 0.32, 0.16), cerceve, Math.cos(a) * R / 2, Math.sin(a) * R / 2, -kal / 2 + 0.1, 0, 0, a));
+    }
+  }
+  const p = new THREE.Group(); p.userData.hareketli = true;
+  p.add(silindir(R * 0.32, kal * 0.8, pervane === M.kanatAcik ? M.beyaz : M.grafit, 0, 0, 0.05, 'z', 32));
+  p.add(silindir(R * 0.2, 0.04, M.celik, 0, 0, kal * 0.4 + 0.07, 'z', 24));
+  p.add(ag(kanatGeo(R * 0.3, R * 0.95, kanat, kal, 0.62), pervane));
+  g.add(p); fanlar.push(p);
+  return g;
+}
+// Durağan ağları malzemeye göre tek ağda toplar (telefonda çizim yükünü azaltır)
+function birlestir(kok) {
+  kok.updateMatrixWorld(true);
+  const ters = kok.matrixWorld.clone().invert(), kova = new Map(), oynar = [];
+  (function gez(o) {
+    for (const c of [...o.children]) {
+      if (c.userData.hareketli) { oynar.push(c); continue; }
+      if (c.isMesh) {
+        const an = c.material;
+        if (!kova.has(an)) kova.set(an, { p: [], n: [], u: [], golgesiz: c.userData.golgesiz });
+        const k = kova.get(an);
+        let g = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone();
+        g.applyMatrix4(ters.clone().multiply(c.matrixWorld));
+        k.p.push(g.attributes.position.array); k.n.push(g.attributes.normal.array); k.u.push(g.attributes.uv.array);
+      }
+      gez(c);
+    }
+  })(kok);
+  for (const o of oynar) kok.attach(o);
+  for (const c of [...kok.children]) if (!oynar.includes(c)) kok.remove(c);
+  const topla = (ds) => { let n = 0; for (const d of ds) n += d.length; const r = new Float32Array(n); n = 0; for (const d of ds) { r.set(d, n); n += d.length; } return r; };
+  for (const [mat, k] of kova) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(topla(k.p), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(topla(k.n), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(topla(k.u), 2));
+    const m = new THREE.Mesh(g, mat);
+    m.castShadow = !k.golgesiz; m.receiveShadow = true;
+    kok.add(m);
+  }
+  for (const o of oynar) birlestir(o);
+  return kok;
+}
+
+// ---- parça kaydı ----
+// Her parça: konumunda duran grup + seçilince öne gelen "tasinan" grup.
+const parcalar = new Map();
+const VURGU = new THREE.Color('#ff5a1f');
+function parcaMalzemesi(temel, p) {
+  if (p.mal.has(temel)) return p.mal.get(temel);
+  const c = temel.clone();
+  c.onBeforeCompile = (s) => {
+    s.uniforms.uSoluk = p.uSoluk; s.uniforms.uVurgu = p.uVurgu; s.uniforms.uVRenk = p.uVRenk;
+    s.fragmentShader = 'uniform float uSoluk; uniform float uVurgu; uniform vec3 uVRenk;\n' + s.fragmentShader.replace('#include <dithering_fragment>',
+      `#include <dithering_fragment>
+      float isik_ = dot(gl_FragColor.rgb, vec3(.299,.587,.114));
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.70,.745,.80) + .22 * isik_, uSoluk);
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, uVRenk, uVurgu);`);
+  };
+  c.customProgramCacheKey = () => 'parca';
+  p.mal.set(temel, c);
+  return c;
+}
+/* sec: { p:[x,y,z], r:[x,y,z], az, el, yak }  patlat:[x,y,z]
+   grup içinde userData.tasinan işaretli alt grup varsa yalnız o öne gelir. */
+function parca(id, ust, grup, ayar = {}) {
+  const p = { id, grup, ust, mal: new Map(), uSoluk: { value: 0 }, uVurgu: { value: 0 }, uVRenk: { value: VURGU.clone() }, soluk: 0, vurgu: 0, t: 0, sec: {}, patlat: [0, 0, 0], ...ayar };
+  ust.add(grup);
+  let tas = null;
+  grup.traverse((o) => { if (o.userData.tasinan) tas = o; });
+  if (tas) { tas.userData.hareketli = true; } else {
+    tas = new THREE.Group(); tas.userData.hareketli = true;
+    for (const c of [...grup.children]) tas.add(c);
+    grup.add(tas);
+  }
+  birlestir(grup);
+  // dönme merkezi: taşınan grubun ortası
+  ust.updateWorldMatrix(true, true);
+  const ters = grup.matrixWorld.clone().invert();
+  const kut = new THREE.Box3().setFromObject(tas).applyMatrix4(ters);
+  const mer = kut.getCenter(V(0, 0, 0));
+  const mil = new THREE.Group(); mil.position.copy(mer);
+  grup.add(mil); mil.attach(tas);
+  p.mil = mil; p.merkez = mer; p.boyut = kut.getSize(V(0, 0, 0)); p.tasinan = tas;
+  p.taban = grup.position.clone();
+  p.donus = new THREE.Quaternion().setFromEuler(new THREE.Euler(...(p.sec.r || [0, 0, 0])));
+  grup.traverse((o) => { if (o.isMesh) { o.material = parcaMalzemesi(o.material, p); o.userData.parca = id; } });
+  parcalar.set(id, p);
+  return p;
+}
+const tasinan = (g) => { g.userData.tasinan = true; return g; };
+
+// ===== 02-masaustu.js =====
+// Masaüstü bilgisayar. Kasanın önü +x, açılan yan kapak +z yönünde.
+const MB = { x: -20.6, y: 14.5, z: -7.2 };           // anakartın sol alt köşesi, üst yüzey
+const mb = (x, y, z = 0) => V(MB.x + x, MB.y + y, MB.z + z);
+
+function klavyeCiz(satirlar, birim, tusBoy, ust, tusMat, yaziRenk, kal) {
+  // satirlar: [ [etiket, genişlik], ... ]; döndürdüğü grup sol üst köşeden başlar (x→, z↓)
+  const g = new THREE.Group();
+  let enGenis = 0;
+  for (const s of satirlar) enGenis = Math.max(enGenis, s.reduce((t, k) => t + k[1], 0));
+  const G = enGenis * birim, Y = satirlar.length * tusBoy, olc = 2000 / G;
+  const tex = doku(2000, Math.round(Y * olc), (x) => {
+    x.fillStyle = yaziRenk; x.textAlign = 'center'; x.textBaseline = 'middle';
+    satirlar.forEach((s, i) => {
+      let px = 0;
+      for (const [ad, w] of s) {
+        if (ad && ad !== '_') {
+          x.font = `600 ${(ad.length > 1 ? 0.3 : 0.52) * birim * olc}px ${YAZI}`;
+          x.fillText(ad, (px + w / 2) * birim * olc, (i + 0.5) * tusBoy * olc);
+        }
+        px += w;
+      }
+    });
+  });
+  satirlar.forEach((s, i) => {
+    let px = 0;
+    for (const [ad, w] of s) {
+      if (ad !== '_') g.add(kutu(w * birim - birim * 0.13, kal, tusBoy * 0.87, tusMat, (px + w / 2) * birim, ust - kal / 2, (i + 0.5) * tusBoy, Math.min(0.14, kal * 0.45), 2));
+      px += w;
+    }
+  });
+  g.add(etiketYuzey(G, Y, tex, G / 2, ust + 0.012, Y / 2, -PI / 2, 0, 0, { transparent: true, depthWrite: false }));
+  g.userData.olcu = [G, Y];
+  return g;
+}
+const TR_SATIR = [
+  [['"', 1], ...'1234567890'.split('').map((c) => [c, 1]), ['*', 1], ['-', 1], ['Sil', 2]],
+  [['Tab', 1.5], ...'QWERTYUIOPĞÜ'.split('').map((c) => [c, 1]), ['Enter', 1.5]],
+  [['Caps', 1.75], ...'ASDFGHJKLŞİ'.split('').map((c) => [c, 1]), [',', 1], ['Enter', 1.25]],
+  [['Shift', 1.25], ['<', 1], ...'ZXCVBNMÖÇ'.split('').map((c) => [c, 1]), ['.', 1], ['Shift', 2.75]],
+  [['Ctrl', 1.25], ['Win', 1.25], ['Alt', 1.25], ['', 6.25], ['AltGr', 1.25], ['Win', 1.25], ['Menü', 1.25], ['Ctrl', 1.25]],
+];
+function ekranDokusu(g, y) {
+  return doku(g, y, (x) => {
+    const gr = x.createLinearGradient(0, 0, 0, y);
+    gr.addColorStop(0, '#2a6db5'); gr.addColorStop(0.55, '#7db6e3'); gr.addColorStop(1, '#f2d7a8');
+    x.fillStyle = gr; x.fillRect(0, 0, g, y);
+    x.fillStyle = '#fff3d0'; x.beginPath(); x.arc(g * 0.76, y * 0.5, y * 0.09, 0, 7); x.fill();
+    for (const [renk, t, a, f] of [['#6d93b8', 0.62, 0.1, 5], ['#41698f', 0.72, 0.08, 7], ['#23466a', 0.82, 0.06, 4]]) {
+      x.fillStyle = renk; x.beginPath(); x.moveTo(0, y);
+      for (let i = 0; i <= 60; i++) x.lineTo((i / 60) * g, y * (t + a * Math.sin(i / f + t * 20) * 0.6 + a * Math.sin(i / 2.3 + t * 9) * 0.25));
+      x.lineTo(g, y); x.fill();
+    }
+    x.fillStyle = 'rgba(16,30,48,.82)'; x.fillRect(0, y * 0.93, g, y * 0.07);
+    ['#ff5a1f', '#f2c230', '#7cc4ff', '#8dffb0', '#ffffff'].forEach((r, i) => { x.fillStyle = r; x.fillRect(g * (0.4 + i * 0.04), y * 0.948, y * 0.034, y * 0.034); });
+    // açık pencere
+    const px = g * 0.1, py = y * 0.14, pg = g * 0.46, ph = y * 0.5;
+    x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(px + 10, py + 12, pg, ph);
+    x.fillStyle = '#fff'; x.fillRect(px, py, pg, ph);
+    x.fillStyle = '#e4e9ee'; x.fillRect(px, py, pg, ph * 0.12);
+    x.fillStyle = '#1b2733'; x.textBaseline = 'middle'; x.font = `600 ${y * 0.036}px ${YAZI}`; x.fillText('Bilgisayar dersi', px + pg * 0.04, py + ph * 0.065);
+    x.font = `700 ${y * 0.075}px ${YAZI}`; x.fillText('Merhaba!', px + pg * 0.06, py + ph * 0.3);
+    x.fillStyle = '#c9d2db';
+    [0.8, 0.72, 0.84, 0.5].forEach((w, i) => x.fillRect(px + pg * 0.06, py + ph * (0.48 + i * 0.11), pg * w, ph * 0.045));
+  });
+}
+
+function masaustuKur(kok) {
+  const kasa = new THREE.Group(), cevre = new THREE.Group();
+  kok.add(kasa, cevre);
+
+  // ---------------- KASA ----------------
+  {
+    const g = new THREE.Group();
+    const H = 48, k = 0.14;
+    // taban, tavan (havalandırma ızgaralı), arka tabla
+    g.add(kutu(43, k, 21, M.boya, 0, k / 2, 0));
+    const delikli = [];
+    for (let i = 0; i < 13; i++) for (let j = 0; j < 5; j++) delikli.push({ x: -13 + i * 2.1, y: -6 + j * 3, g: 1.5, h: 2.2 });
+    const tavan = levha(43, 21, k, 0.05, delikli, M.boya, 2); tavan.rotation.x = -PI / 2; tavan.position.set(0, H - k, 0); g.add(tavan);
+    const tava = levha(42, 47.4, k, 0.05, [{ x: 7.6, y: 12, g: 1.6, h: 9 }, { x: 7.6, y: -1, g: 1.6, h: 9 }, { x: -11, y: 21.3, g: 8, h: 1.8 }, { x: -2, y: -11.2, g: 12, h: 1.8 }], M.boyaIc, 3);
+    tava.position.set(0, H / 2, -8.2); g.add(tava);
+    g.add(kutu(43, H, k, M.boya, 0, H / 2, -10.5));
+    // arka duvar: port, yuva, fan ve güç kaynağı delikleri (yerel x = -z)
+    const arkaDelik = [{ x: 4.95, y: 36.4 - 24, g: 4.4, h: 15.9 }, { x: -3.4, y: 37.4 - 24, r: 5.5 }, { x: 0, y: 5.4 - 24, g: 14, h: 8 }];
+    for (let i = 0; i < 7; i++) arkaDelik.push({ x: 0.9, y: 26.6 - i * 2.03 - 24, g: 11.6, h: 1.45 });
+    const arka = levha(21, H, k, 0.05, arkaDelik, M.boya, 24);
+    arka.rotation.y = PI / 2; arka.position.set(-21.5, H / 2, 0); g.add(arka);
+    for (let i = 0; i < 7; i++) if (i > 1) g.add(kutu(0.1, 1.42, 11.5, M.celikMat, -21.35, 26.6 - i * 2.03, -0.9));
+    // arka fan ızgarası
+    for (let i = 1; i <= 5; i++) g.add(ag(new THREE.TorusGeometry(i, 0.07, 6, 40), M.celik, -21.6, 37.4, 3.4, 0, PI / 2, 0));
+    for (const a of [0.8, 2.4]) g.add(kutu(0.1, 0.14, 11, M.celik, -21.6, 37.4, 3.4).rotateX(a));
+    // köşe direkleri
+    for (const y of [0.6, H - 0.6]) g.add(kutu(42.6, 0.9, 0.5, M.boyaIc, 0, y, 9.9));
+    g.add(kutu(0.5, H - 1, 0.9, M.boyaIc, -21, H / 2, 9.8));
+    g.add(kutu(1, H - 1, 0.9, M.boyaIc, 18, H / 2, 9.8));
+    g.add(kutu(0.16, H - 0.6, 18, M.boyaIc, 20.4, H / 2, 0).translateX(0));
+    // ön yüz
+    const izgara = doku(256, 512, (x, a, b) => {
+      x.fillStyle = '#2b2f35'; x.fillRect(0, 0, a, b);
+      x.fillStyle = '#0c0d0f';
+      for (let i = 0; i < 24; i++) for (let j = 0; j < 56; j++) { x.beginPath(); x.arc(6 + i * 10.7 + (j % 2) * 5.3, 5 + j * 9.2, 3.1, 0, 7); x.fill(); }
+    });
+    const cerceve = levha(21, H, 1.6, 1.1, [{ x: 0, y: -1.6, g: 16.4, h: 39 }], M.boya, 8);
+    cerceve.rotation.y = PI / 2; cerceve.position.set(20.5, H / 2, 0); g.add(cerceve);
+    g.add(kutu(0.5, 39.2, 16.6, M.grafit, 21, H / 2 - 1.6, 0));
+    g.add(etiketYuzey(16.4, 39, izgara, 21.28, H / 2 - 1.6, 0, 0, PI / 2, 0));
+    // ayaklar, disk yuvası
+    for (const x of [-17, 17]) for (const z of [-8, 8]) g.add(silindir(1.3, 1.4, M.siyahMat, x, -0.7, z, 'y', 24));
+    for (const z of [-5.6, 5.6]) for (const x of [2.4, 17]) g.add(kutu(0.5, 6.6, 0.25, M.celikMat, x, 3.4, z));
+    for (const y of [2.2, 6.5]) for (const z of [-5.6, 5.6]) g.add(kutu(15.1, 0.16, 0.7, M.celikMat, 9.7, y, z));
+    // yan kapak
+    const kap = new THREE.Group(); kap.userData.hareketli = true;
+    kap.add(kutu(42.6, H - 0.4, 0.16, M.boya, -0.4, H / 2, 10.6, 0.07, 1));
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 6; j++) kap.add(silindir(0.42, 0.03, M.grafit, -15 + i * 1.6, 32 + j * 1.6, 10.7, 'z', 12));
+    for (const y of [5, 43]) { kap.add(silindir(0.55, 0.9, M.celik, -22, y, 9.6, 'x', 16)); }
+    g.add(kap);
+    const p = parca('kasa', kasa, g, { patlat: [0, 0, 0], sec: { az: 52, el: 14, yak: 1.12 }, sabit: true });
+    p.kapak = kap; p.kapakTaban = kap.position.clone();
+  }
+  // güç düğmesi ve ön girişler
+  {
+    const g = new THREE.Group();
+    g.add(kutu(0.5, 1.6, 9.6, M.grafit, 22.05, 45.2, 0.6, 0.2));
+    g.add(silindir(0.62, 0.35, M.celik, 22.4, 45.2, 4.1, 'x', 32));
+    g.add(ag(new THREE.TorusGeometry(0.62, 0.08, 10, 40), M.isikMavi, 22.55, 45.2, 4.1, 0, PI / 2, 0));
+    for (const z of [1.8, 0]) { g.add(kutu(0.14, 0.62, 1.3, M.celik, 22.32, 45.2, z)); g.add(kutu(0.15, 0.4, 1.1, M.mavi, 22.35, 45.2, z)); }
+    g.add(kutu(0.16, 0.36, 0.9, M.siyahPar, 22.33, 45.2, -1.6, 0.08));
+    for (const z of [-2.9, -3.8]) { g.add(ag(new THREE.TorusGeometry(0.26, 0.07, 8, 24), M.celik, 22.34, 45.2, z, 0, PI / 2, 0)); g.add(silindir(0.18, 0.1, M.siyahPar, 22.32, 45.2, z, 'x', 16)); }
+    parca('dugme', kasa, g, { sec: { p: [4, 0, 0], az: 78, el: 16, yak: 1.5 } });
+  }
+
+  // ---------------- ANAKART ----------------
+  const kart = (px, py) => [px * 60, 1830 - py * 60];
+  const kartDoku = doku(1464, 1830, (x, g, y) => {
+    devre(x, g, y, '#0f5a46', 'rgba(94,184,150,.34)', 210);
+    x.strokeStyle = 'rgba(240,248,244,.85)'; x.fillStyle = 'rgba(240,248,244,.92)'; x.lineWidth = 3;
+    const cer = (a, b, w, h) => { const [q, r] = kart(a, b); x.strokeRect(q, r - h * 60, w * 60, h * 60); };
+    const yaz = (t, a, b, boy = 24) => { const [q, r] = kart(a, b); x.font = `700 ${boy}px ${YAZI}`; x.fillText(t, q, r); };
+    cer(7.0, 19.2, 6.4, 6.6); yaz('CPU', 7.1, 18.7, 28);
+    yaz('RAM 1  2  3  4', 16.9, 15.2, 24); yaz('M.2 SSD', 7.5, 16.1, 24);
+    yaz('PCIe x16', 14, 12.4, 24); yaz('PCIe x1', 9.4, 8.3, 22); yaz('PCIe x16', 14, 4.3, 24); yaz('PCIe x1', 9.4, 1.8, 22);
+    yaz('ATX 24', 20.7, 16.6, 22); yaz('BIOS', 10.6, 6.6, 22); yaz('SATA', 21.2, 9.0, 22); yaz('CPU FAN', 12.6, 29.6, 20);
+    yaz('ANAKART  ·  ATX', 1.6, 1.1, 34);
+  });
+  {
+    const g = new THREE.Group(); g.position.set(MB.x, MB.y, MB.z);
+    const delik = [[0.9, 1], [0.9, 13.6], [0.9, 29.6], [15.6, 1], [15.6, 13.6], [15.6, 29.6], [23.4, 13.9], [23.4, 1], [23.4, 29.6]];
+    g.add(levha(24.4, 30.5, 0.16, 0.25, delik.map(([a, b]) => ({ x: a - 12.2, y: b - 15.25, r: 0.2 })), M.pcb, 10).translateX(12.2).translateY(15.25).translateZ(-0.16));
+    g.add(etiketYuzey(24.3, 30.4, kartDoku, 12.2, 15.25, 0.01));
+    for (const [a, b] of delik) { g.add(silindir(0.36, 0.14, M.celik, a, b, 0.07, 'z', 18)); g.add(silindir(0.25, 0.6, M.altin, a, b, -0.45, 'z', 6)); }
+    // işlemci yuvası
+    g.add(kutu(5.6, 6, 0.3, M.siyahMat, 10.1, 22.5, 0.15, 0.1));
+    g.add(levha(5.2, 5.4, 0.12, 0.3, [{ x: 0, y: 0, g: 3.9, h: 3.9 }], M.celikMat).translateX(10.1).translateY(22.5).translateZ(0.3));
+    g.add(boru([V(13.1, 20.2, 0.35), V(13.1, 24.8, 0.4), V(12.8, 25.4, 0.4), V(12.2, 25.5, 0.4)], 0.09, M.celik, 24, 8));
+    const igne = doku(256, 256, (x) => { x.fillStyle = '#23262a'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#e8bd55'; for (let i = 0; i < 26; i++) for (let j = 0; j < 26; j++) if (Math.hypot(i - 12.5, j - 12.5) > 4) x.fillRect(4 + i * 9.7, 4 + j * 9.7, 4.6, 4.6); });
+    g.add(etiketYuzey(3.8, 3.8, igne, 10.1, 22.5, 0.315));
+    // güç devresi: bobinler, kondansatörler, soğutucu bloklar
+    for (let i = 0; i < 6; i++) g.add(kutu(0.95, 0.95, 0.7, M.gri, 5.6, 18.6 + i * 1.35, 0.35, 0.08));
+    for (let i = 0; i < 5; i++) g.add(kutu(0.95, 0.95, 0.7, M.gri, 7.6 + i * 1.35, 27.0, 0.35, 0.08));
+    const kond = (a, b, r = 0.3, u = 0.95) => { g.add(silindir(r, u, M.celikMat, a, b, u / 2, 'z', 18)); g.add(silindir(r * 0.98, 0.02, M.siyahMat, a, b, u + 0.01, 'z', 18)); };
+    for (let i = 0; i < 6; i++) kond(6.7, 18.6 + i * 1.35);
+    for (let i = 0; i < 5; i++) kond(7.6 + i * 1.35, 25.95);
+    for (const [a, b] of [[21.9, 12], [21.9, 11.1], [21.0, 12], [3, 12.2], [3.9, 12.2], [2, 5], [2, 6], [2.9, 5], [16.8, 2.2], [17.7, 2.2]]) kond(a, b, 0.3, 0.8);
+    const blok = (a, b, w, h, d) => { g.add(kutu(w, h, d * 0.45, M.grafit, a, b, d * 0.22, 0.05)); const dik = h > w; const n = Math.floor((dik ? h : w) / 0.42); for (let i = 0; i < n; i++) { const o = -(dik ? h : w) / 2 + 0.24 + i * 0.42; g.add(dik ? kutu(w * 0.96, 0.2, d * 0.6, M.grafit, a, b + o, d * 0.7) : kutu(0.2, h * 0.96, d * 0.6, M.grafit, a + o, b, d * 0.7)); } };
+    blok(3.7, 22.3, 1.8, 8.6, 2.3); blok(10.4, 28.7, 7.6, 1.5, 2.1);
+    // yonga seti
+    g.add(kutu(4.6, 4.4, 0.7, M.grafit, 19.4, 6.0, 0.35, 0.25)); g.add(levha(3.8, 3.6, 0.05, 0.2, [], M.celikMat).translateX(19.4).translateY(6).translateZ(0.7));
+    // RAM yuvaları
+    for (let i = 0; i < 4; i++) {
+      const a = 17.4 + i * 0.95, r = i % 2 ? M.siyah : M.gri;
+      g.add(kutu(0.2, 13.9, 0.55, r, a - 0.23, 22.7, 0.28)); g.add(kutu(0.2, 13.9, 0.55, r, a + 0.23, 22.7, 0.28)); g.add(kutu(0.5, 13.9, 0.14, r, a, 22.7, 0.07));
+      for (const s of [-1, 1]) g.add(kutu(0.55, 0.6, 1.2, M.krem, a, 22.7 + s * 7.15, 0.6, 0.1));
+    }
+    // güç bağlantıları
+    const guc = (a, b, nx, ny) => { g.add(kutu(nx * 0.42 + 0.16, ny * 0.42 + 0.16, 1.1, M.siyah, a, b, 0.55, 0.06)); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) g.add(kutu(0.24, 0.24, 0.05, M.altin, a + (i - (nx - 1) / 2) * 0.42, b + (j - (ny - 1) / 2) * 0.42, 1.1)); };
+    guc(23.2, 21, 2, 12); guc(3.2, 28.9, 4, 2);
+    for (let i = 0; i < 3; i++) { g.add(kutu(1.6, 1.4, 1.2, M.siyah, 23.4, 4.2 + i * 1.7, 0.6, 0.08)); g.add(kutu(0.05, 1.05, 0.25, M.altin, 24.22, 4.2 + i * 1.7, 0.6)); }
+    // küçük yongalar, bağlantı iğneleri
+    for (const [a, b, w, h] of [[3.2, 15.8, 0.9, 0.9], [3, 8.8, 0.9, 0.9], [11.6, 5.8, 0.8, 0.6], [6, 17, 0.7, 0.5], [15.2, 26.9, 0.6, 0.6], [22.3, 14.8, 0.7, 0.9], [4.6, 3.2, 0.8, 0.8], [14.6, 9.6, 0.5, 0.7]]) g.add(kutu(w, h, 0.14, M.siyahPar, a, b, 0.07));
+    for (const a of [6, 8.5, 11, 13.4]) { g.add(kutu(1.6, 0.55, 0.2, M.siyahMat, a, 0.6, 0.1)); for (let i = 0; i < 10; i++) g.add(kutu(0.07, 0.07, 0.8, M.altin, a - 0.62 + (i % 5) * 0.31, 0.6 + (i > 4 ? 0.14 : -0.14), 0.4)); }
+    for (let i = 0; i < 90; i++) { const a = 1 + rast() * 22, b = 1 + rast() * 28.5; if (a > 6.6 && a < 13.6 && b > 19 && b < 26 || a > 16.8 && a < 21 && b > 15 || a < 5 && b > 17) continue; g.add(kutu(0.2, 0.11, 0.08, rast() > 0.5 ? M.krem : M.siyahPar, a, b, 0.04)); }
+    parca('anakart', kasa, g, { patlat: [0, 0, 2], sec: { p: [0, 0, 24], az: 14, el: 12, yak: 1.12 } });
+  }
+  // arka bağlantı noktaları (kasanın arkasına bakar)
+  {
+    const g = new THREE.Group(); const X = -21.05;
+    g.add(kutu(2.1, 15.4, 4.0, M.celikMat, X + 0.95, 36.4, -4.95, 0.05, 1));
+    g.add(kutu(0.1, 15.8, 4.3, M.celik, X - 0.12, 36.4, -4.95));
+    const cukur = (y, z, h, d, ic) => { g.add(kutu(0.16, h + 0.16, d + 0.16, M.celik, X - 0.16, y, z)); g.add(kutu(0.18, h, d, M.siyahPar, X - 0.17, y, z)); if (ic) g.add(kutu(0.2, h * 0.35, d * 0.8, ic, X - 0.18, y - h * 0.1, z)); };
+    cukur(43, -4.2, 0.55, 1.4); cukur(43, -6.1, 0.5, 1.45); // HDMI, DP
+    for (const [y, r] of [[41, M.siyah], [39.9, M.siyah], [38.2, M.mavi], [37.1, M.mavi], [35.4, M.mavi], [34.3, M.mavi]]) for (const z of [-4.1, -5.8]) cukur(y, z, 0.6, 1.3, r);
+    cukur(32.4, -4.95, 1.25, 1.35); g.add(kutu(0.2, 0.2, 0.25, M.isikYesil, X - 0.18, 33.15, -4.1)); g.add(kutu(0.2, 0.2, 0.25, M.sari, X - 0.18, 33.15, -5.8));
+    [['#7fbf5a', 30.4, -4], ['#5fa8e0', 30.4, -5.2], ['#ef8fa8', 30.4, -6.4]].forEach(([r, y, z]) => { g.add(ag(new THREE.TorusGeometry(0.3, 0.13, 10, 24), malz(r, 0.5), X - 0.18, y, z, 0, PI / 2, 0)); g.add(silindir(0.2, 0.1, M.siyahPar, X - 0.16, y, z, 'x', 16)); });
+    parca('portlar', kasa, g, { patlat: [-9, 0, 4], sec: { p: [-5, 0, 20], r: [0, 1.25, 0], az: 0, el: 6, yak: 1.35 } });
+  }
+  // genişleme yuvaları
+  {
+    const g = new THREE.Group(); g.position.set(MB.x, MB.y, MB.z);
+    const yuva = (a, b, u, mat) => { g.add(kutu(u, 0.22, 1.1, mat, a + u / 2, b - 0.26, 0.55)); g.add(kutu(u, 0.22, 1.1, mat, a + u / 2, b + 0.26, 0.55)); g.add(kutu(u, 0.7, 0.3, mat, a + u / 2, b, 0.15)); g.add(kutu(0.25, 0.4, 1.1, mat, a + 1.25, b, 0.55)); for (const s of [0, u]) g.add(kutu(0.25, 0.74, 1.1, mat, a + s, b, 0.55)); for (let i = 0; i < u / 0.2 - 2; i++) g.add(kutu(0.06, 0.05, 0.5, M.altin, a + 0.25 + i * 0.2, b - 0.13, 0.72)); };
+    yuva(4.4, 12.1, 8.9, M.grafit); g.add(kutu(0.8, 0.6, 1.2, M.krem, 13.9, 12.1, 0.6, 0.1));
+    yuva(4.4, 7.6, 2.5, M.beyaz); yuva(4.4, 3.5, 8.9, M.grafit); g.add(kutu(0.8, 0.6, 1.2, M.krem, 13.9, 3.5, 0.6, 0.1)); yuva(4.4, 1.55, 2.5, M.beyaz);
+    parca('yuvalar', kasa, g, { patlat: [0, 0, 5], sec: { p: [0, 0, 0], az: 12, el: 20, yak: 1.5 }, kaldir: ['ekrankarti'] });
+  }
+  // BIOS pili
+  {
+    const g = new THREE.Group(); g.position.set(MB.x + 15.4, MB.y + 6.2, MB.z);
+    g.add(silindir(1.2, 0.3, M.siyahMat, 0, 0, 0.15, 'z', 36)); g.add(kutu(0.5, 0.6, 0.55, M.siyahMat, 1.1, 0, 0.28, 0.08));
+    const t = new THREE.Group(); tasinan(t);
+    t.add(silindir(1.0, 0.3, M.celik, 0, 0, 0.42, 'z', 48));
+    t.add(etiketYuzey(1.7, 1.7, doku(256, 256, (x) => { x.clearRect(0, 0, 256, 256); x.fillStyle = '#5c636b'; x.textAlign = 'center'; x.font = `800 74px ${YAZI}`; x.fillText('+', 128, 74); x.font = `700 46px ${YAZI}`; x.fillText('CR2032', 128, 142); x.fillText('3 V', 128, 196); }), 0, 0, 0.575, 0, 0, 0, { transparent: true, metalness: 0.4 }));
+    g.add(t);
+    parca('biospil', kasa, g, { patlat: [0, 0, 8], sec: { p: [0, 0, 20], r: [0.1, -0.35, 0], az: 0, el: 10, yak: 2.4 } });
+  }
+  // M.2 SSD
+  {
+    const g = new THREE.Group(); g.position.set(MB.x + 7.6, MB.y + 15.2, MB.z);
+    g.add(kutu(0.6, 2.3, 0.4, M.siyahMat, -0.1, 0, 0.2)); g.add(silindir(0.3, 0.5, M.altin, 8.35, 0, 0.25, 'z', 16));
+    const t = new THREE.Group(); tasinan(t);
+    t.add(kutu(8, 2.2, 0.08, M.pcbMavi, 4.2, 0, 0.42)); t.add(kutu(1.2, 1.2, 0.14, M.siyahPar, 1.7, 0, 0.53)); t.add(kutu(0.8, 1.1, 0.12, M.siyahPar, 3.1, 0, 0.52));
+    for (const a of [4.6, 6.6]) t.add(kutu(1.5, 1.8, 0.15, M.siyahPar, a, 0, 0.54));
+    t.add(etiketYuzey(3.6, 1.3, doku(560, 200, (x) => { x.fillStyle = '#fff'; x.fillRect(0, 0, 560, 200); x.fillStyle = '#2467b3'; x.fillRect(0, 0, 560, 60); x.fillStyle = '#fff'; x.font = `800 44px ${YAZI}`; x.fillText('SSD  1 TB', 20, 46); x.fillStyle = '#1b2733'; x.font = `600 40px ${YAZI}`; x.fillText('M.2 NVMe 2280', 20, 120); x.fillRect(20, 145, 330, 30); }), 5.6, 0, 0.63));
+    for (let i = 0; i < 16; i++) if (i !== 12) t.add(kutu(0.35, 0.09, 0.1, M.altin, 0.32, -0.95 + i * 0.127, 0.42));
+    for (let i = 0; i < 12; i++) t.add(kutu(0.14, 0.08, 0.07, M.krem, 2.5 + (i % 3) * 0.2, -0.85 + (i >> 2) * 0.12, 0.49));
+    g.add(t);
+    parca('ssd', kasa, g, { patlat: [0, 0, 8], sec: { p: [0, 0, 21], r: [-0.12, 0.3, 0.06], az: 0, el: 6, yak: 1.7 } });
+  }
+  // işlemci
+  {
+    const g = new THREE.Group(); g.position.set(MB.x + 10.1, MB.y + 22.5, MB.z);
+    g.add(levha(3.75, 3.75, 0.12, 0.12, [], M.pcb).translateZ(0.42));
+    g.add(kutu(3.2, 3.2, 0.24, M.celik, 0, 0, 0.62, 0.22, 3)); g.add(levha(3.5, 3.3, 0.06, 0.3, [], M.celikMat).translateZ(0.5));
+    g.add(etiketYuzey(2.7, 2.7, doku(400, 400, (x) => { x.clearRect(0, 0, 400, 400); x.fillStyle = '#4f565e'; x.font = `800 62px ${YAZI}`; x.fillText('İŞLEMCİ', 40, 110); x.font = `600 40px ${YAZI}`; x.fillText('8 çekirdek', 40, 180); x.fillText('4,5 GHz', 40, 235); x.font = `500 28px ${YAZI}`; x.fillText('CPU · Merkezî', 40, 300); x.fillText('İşlem Birimi', 40, 338); }), 0, 0, 0.745, 0, 0, 0, { transparent: true, metalness: 0.5 }));
+    g.add(ag(new THREE.CircleGeometry(0.14, 3), M.altin, -1.68, -1.68, 0.545));
+    const pad = doku(256, 256, (x) => { x.fillStyle = '#14604a'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#e8bd55'; for (let i = 0; i < 26; i++) for (let j = 0; j < 26; j++) if (Math.hypot(i - 12.5, j - 12.5) > 4.5) { x.beginPath(); x.arc(7 + i * 9.7, 7 + j * 9.7, 3.4, 0, 7); x.fill(); } });
+    g.add(etiketYuzey(3.7, 3.7, pad, 0, 0, 0.415, 0, PI, 0));
+    parca('islemci', kasa, g, { patlat: [0, 0, 8], sec: { p: [0, 0, 23], r: [-0.35, 0.45, 0], az: 0, el: 6, yak: 1.9 }, kaldir: ['sogutucu'] });
+  }
+  // işlemci soğutucusu
+  {
+    const g = new THREE.Group(); g.position.set(MB.x + 10.1, MB.y + 22.5, MB.z);
+    g.add(kutu(4, 4, 0.9, M.bakir, 0, 0, 1.2, 0.1)); g.add(kutu(4.6, 3.4, 0.9, M.alu, 0, 0, 2.0, 0.15));
+    for (const s of [-1, 1]) { g.add(kutu(1, 8.4, 0.25, M.celikMat, s * 2.1, 0, 2.2)); for (const t of [-1, 1]) { g.add(silindir(0.28, 1.7, M.celik, s * 2.1, t * 3.9, 1.35, 'z', 14)); } }
+    for (let i = 0; i < 26; i++) g.add(kutu(5, 12, 0.07, M.alu, -0.2, 0, 4.2 + i * 0.4));
+    g.add(kutu(5.1, 12.1, 0.2, M.grafit, -0.2, 0, 14.5, 0.08));
+    g.add(etiketYuzey(3.6, 3.6, doku(256, 256, (x) => { x.clearRect(0, 0, 256, 256); x.strokeStyle = '#c9d2db'; x.lineWidth = 12; for (let k = 0; k < 6; k++) { x.save(); x.translate(128, 128); x.rotate(k * PI / 3); x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -92); x.moveTo(-26, -76); x.lineTo(0, -52); x.lineTo(26, -76); x.stroke(); x.restore(); } }), -0.2, 0, 14.62, 0, 0, 0, { transparent: true }));
+    for (let i = 0; i < 4; i++) { const px = -1.5 + i * 0.95, yy = 3.2 + (i % 2) * 1.5; g.add(boru([V(px, yy, 14.9), V(px, yy, 6), V(px, yy * 0.8, 3), V(px, yy * 0.35, 1.7), V(px, 0, 1.45), V(px, -yy * 0.35, 1.7), V(px, -yy * 0.8, 3), V(px, -yy, 6), V(px, -yy, 14.9)], 0.3, M.bakir, 70, 12)); for (const s of [-1, 1]) g.add(silindir(0.3, 0.1, M.bakir, px, s * yy, 14.9, 'z', 14)); }
+    const f = fan(12, 2.5, { cerceve: M.siyahMat, pervane: M.kanatAcik }); f.rotation.y = PI / 2; f.position.set(3.65, 0, 9.2); g.add(f);
+    parca('sogutucu', kasa, g, { patlat: [0, 0, 20], sec: { p: [0, 0, 17], r: [-0.1, -0.75, 0], az: 0, el: 12, yak: 1.25 } });
+  }
+  // RAM
+  {
+    const cubuk = () => { // y boyunca uzun, z dışa doğru, yongalar ±x yüzünde
+      const t = new THREE.Group();
+      t.add(kutu(0.12, 13.3, 3.1, M.pcb, 0, 0, 1.85));
+      for (const s of [-1, 1]) {
+        for (let i = 0; i < 8; i++) t.add(kutu(0.12, 1.05, 1.25, M.siyahPar, s * 0.12, -5.65 + i * 1.5 + (i > 3 ? 0.8 : 0), 1.85));
+        for (let i = 0; i < 62; i++) if (Math.abs(i - 27) > 1) t.add(kutu(0.02, 0.13, 0.34, M.altin, s * 0.065, -6.45 + i * 0.211, 0.5));
+      }
+      t.add(etiketYuzey(5.4, 1.15, doku(680, 145, (x) => { x.fillStyle = '#fff'; x.fillRect(0, 0, 680, 145); x.fillStyle = '#1b2733'; x.font = `800 58px ${YAZI}`; x.fillText('RAM  8 GB  DDR5', 24, 64); x.font = `600 40px ${YAZI}`; x.fillText('5600 MT/s   1,1 V', 24, 118); }), 0.19, -0.05, 2.75, PI / 2, PI / 2, 0));
+      t.children[t.children.length - 1].rotation.set(PI / 2, PI / 2, 0);
+      return t;
+    };
+    const g = new THREE.Group(); g.position.set(MB.x, MB.y + 22.7, MB.z);
+    const a = cubuk(); a.position.x = 17.4 + 0.95 * 3; tasinan(a); g.add(a);
+    const b = cubuk(); b.position.x = 17.4 + 0.95; g.add(b);
+    parca('ram', kasa, g, { patlat: [0, 0, 12], sec: { p: [2, 0, 19], r: [0, -PI / 2 + 0.25, 0], az: 0, el: 6, yak: 1.35 } });
+  }
+  // ekran kartı
+  {
+    const g = new THREE.Group(); g.position.set(MB.x, MB.y + 12.1, MB.z);
+    // kart düzlemi xz; bileşenler ve fanlar aşağı (-y) bakar
+    g.add(kutu(25.5, 0.16, 11, M.pcb, 13.3, 0, 6.5)); g.add(kutu(8.5, 0.16, 0.9, M.pcb, 8.95, 0, 0.75));
+    for (let i = 0; i < 40; i++) g.add(kutu(0.13, 0.18, 0.6, M.altin, 5 + i * 0.2 + (i > 4 ? 0.25 : 0), 0, 0.72));
+    g.add(kutu(25.8, 0.2, 11.2, M.grafit, 13.4, 0.28, 6.6, 0.08)); // arka plaka
+    for (let i = 0; i < 6; i++) g.add(kutu(2.2, 0.05, 0.35, M.gri, 6.5 + i * 2.8, 0.4, 6.6 + (i % 2) * 2 - 1));
+    for (let i = 0; i < 58; i++) g.add(kutu(0.07, 2.2, 10.6, M.alu, 1.6 + i * 0.42, -1.35, 6.5));
+    for (const z of [3.5, 5.2, 8.0, 9.8]) g.add(silindir(0.3, 24, M.bakir, 13.6, -1.1, z, 'x', 12));
+    const kaplama = levha(26.4, 11.8, 1.2, 1.2, [{ x: -6.2, y: 0, r: 4.7 }, { x: 5.8, y: 0, r: 4.7 }], M.siyah, 36);
+    kaplama.rotation.x = PI / 2; kaplama.position.set(13.6, -2.4, 6.6); g.add(kaplama);
+    for (const z of [0.85, 12.35]) g.add(kutu(26, 1.6, 0.25, M.siyah, 13.6, -1.7, z, 0.1));
+    for (const x of [7.4, 19.4]) { const f = fan(9.2, 1, { cerceve: null, kanat: 11, pervane: M.kanat }); f.rotation.x = PI / 2; f.position.set(x, -3.1, 6.6); g.add(f); }
+    g.add(kutu(0.9, 0.14, 11.2, M.turuncu, 13.6, -3.63, 6.6, 0.05));
+    g.add(etiketYuzey(10, 1.1, doku(1000, 110, (x) => { x.clearRect(0, 0, 1000, 110); x.fillStyle = '#eef2f5'; x.font = `800 84px ${YAZI}`; x.fillText('EKRAN KARTI  8 GB', 10, 84); }), 15.5, -1.7, 12.49, 0, 0, 0, { transparent: true }));
+    g.add(kutu(2, 0.8, 0.9, M.siyahMat, 21.5, -0.3, 12.2, 0.06)); // güç girişi
+    // metal arka plaka ve çıkışlar
+    g.add(kutu(0.12, 3.7, 12, M.celikMat, -0.55, -1.3, 6.2)); g.add(kutu(1.2, 3.7, 0.12, M.celikMat, -0.1, -1.3, 12.3));
+    for (const [y, z, d] of [[-0.35, 3, 1.5], [-0.35, 5.4, 1.5], [-0.35, 7.8, 1.5], [-0.35, 10.2, 1.5]]) { g.add(kutu(0.3, 0.55, d, M.celik, -0.72, y, z)); g.add(kutu(0.32, 0.38, d - 0.18, M.siyahPar, -0.74, y, z)); }
+    for (let i = 0; i < 14; i++) g.add(kutu(0.16, 1.1, 0.35, M.siyahPar, -0.56, -2.2, 1.6 + i * 0.7));
+    parca('ekrankarti', kasa, g, { patlat: [0, -2, 25], sec: { p: [2, 3, 20], r: [-1.2, 0, 0], az: 0, el: 8, yak: 1.15 } });
+  }
+  // güç kaynağı
+  {
+    const g = new THREE.Group(); g.position.set(-13.9, 5.2, 0);
+    g.add(levha(14, 8.6, 0.1, 0.2, [], M.grafit).translateZ(7.4)); g.add(levha(14, 8.6, 0.1, 0.2, [], M.grafit).translateZ(-7.5));
+    g.add(kutu(14, 0.1, 15, M.grafit, 0, -4.25, 0)); g.add(kutu(0.1, 8.5, 15, M.grafit, 6.95, 0, 0)); g.add(kutu(0.1, 8.5, 15, M.grafit, -6.95, 0, 0));
+    const ust = levha(14, 15, 0.12, 0.2, [{ x: 0, y: 0, r: 6 }], M.grafit, 36); ust.rotation.x = -PI / 2; ust.position.y = 4.2; g.add(ust);
+    const f = fan(12, 2.4, { cerceve: M.siyahMat }); f.rotation.x = -PI / 2; f.position.y = 2.9; g.add(f);
+    for (let i = 1; i <= 6; i++) g.add(ag(new THREE.TorusGeometry(i * 0.98, 0.07, 6, 48), M.celik, 0, 4.42, 0, PI / 2, 0, 0));
+    for (const a of [0, PI / 2]) g.add(kutu(12.2, 0.12, 0.2, M.celik, 0, 4.42, 0).rotateY(a + PI / 4));
+    g.add(etiketYuzey(11, 6.2, doku(1100, 620, (x) => {
+      x.fillStyle = '#f7f8f9'; x.fillRect(0, 0, 1100, 620); x.fillStyle = '#f2c230'; x.fillRect(0, 0, 1100, 150);
+      x.fillStyle = '#1b2733'; x.font = `800 96px ${YAZI}`; x.fillText('GÜÇ KAYNAĞI', 36, 108); x.textAlign = 'right'; x.fillText('650 W', 1064, 108); x.textAlign = 'left';
+      x.font = `700 46px ${YAZI}`; x.fillText('Giriş: 230 V ~ 50 Hz', 36, 224); x.fillText('Çıkış (doğru akım):', 36, 292);
+      x.lineWidth = 3; x.strokeStyle = '#1b2733'; ['+12 V', '+5 V', '+3,3 V'].forEach((t, i) => { x.strokeRect(36 + i * 250, 322, 250, 90); x.fillText(t, 66 + i * 250, 384); });
+      x.fillStyle = '#d23b2c'; x.beginPath(); x.moveTo(92, 452); x.lineTo(152, 566); x.lineTo(32, 566); x.fill(); x.fillStyle = '#fff'; x.font = `800 84px ${YAZI}`; x.fillText('!', 79, 556);
+      x.fillStyle = '#1b2733'; x.font = `700 46px ${YAZI}`; x.fillText('Kapağını açma: içinde yüksek gerilim', 180, 530);
+    }), 0, 0, 7.52));
+    // arka: fiş girişi ve anahtar
+    g.add(kutu(0.5, 2.4, 2.9, M.siyahMat, -7.1, 1.2, 4.6, 0.1)); for (const z of [3.9, 4.6, 5.3]) g.add(kutu(0.3, z === 4.6 ? 0.9 : 0.7, 0.18, M.celik, -7.3, z === 4.6 ? 1.55 : 0.9, z));
+    g.add(kutu(0.4, 2.1, 1.4, M.siyahMat, -7.1, 1.2, 1.8, 0.1)); g.add(kutu(0.3, 1.6, 1, M.kirmizi, -7.25, 1.2, 1.8, 0.1).rotateZ(0.12));
+    g.add(kutu(0.6, 2.4, 5, M.siyahMat, 7.1, 0.6, -2, 0.1));
+    parca('guckaynagi', kasa, g, { patlat: [-3, 0, 17], sec: { p: [3, 2, 21], r: [0.35, -0.42, 0], az: 0, el: 8, yak: 1.2 } });
+  }
+  // sabit disk
+  {
+    const g = new THREE.Group(); g.position.set(9.7, 4.1, 0);
+    // içi yukarı (+y) bakar; x boyunca uzun
+    const D = [14.7, 2.6, 10.2];
+    g.add(kutu(D[0], 0.4, D[2], M.celikMat, 0, -1.1, 0)); for (const s of [-1, 1]) { g.add(kutu(D[0], 2.2, 0.55, M.celikMat, 0, -0.15, s * (D[2] / 2 - 0.28), 0.06)); g.add(kutu(0.55, 2.2, D[2], M.celikMat, s * (D[0] / 2 - 0.28), -0.15, 0, 0.06)); }
+    for (const s of [-1, 1]) for (const x of [-5, 0, 5]) g.add(silindir(0.2, 0.1, M.siyahPar, x, -0.5, s * 5.09, 'z', 12));
+    g.add(kutu(8, 0.1, 9.4, M.pcb, -2, -1.36, 0)); // alt devre
+    g.add(kutu(0.7, 0.9, 6, M.siyah, -7.2, -0.6, 0.6)); for (let i = 0; i < 22; i++) g.add(kutu(0.05, 0.1, 0.12, M.altin, -7.57, -0.5, -2 + i * 0.24));
+    const tabla = new THREE.Group(); tabla.userData.hareketli = true; tabla.position.set(2.2, 0, 0);
+    const ayna = malz('#8d9aa6', 0.2, 1);
+    for (const y of [-0.35, 0.15, 0.6]) tabla.add(silindir(4.55, 0.12, ayna, 0, y, 0, 'y', 72));
+    tabla.add(silindir(1.35, 0.35, M.celikMat, 0, 0.75, 0, 'y', 36)); for (let i = 0; i < 6; i++) tabla.add(silindir(0.13, 0.12, M.siyahPar, Math.cos(i * PI / 3) * 0.9, 0.94, Math.sin(i * PI / 3) * 0.9, 'y', 10));
+    g.add(tabla);
+    const kol = new THREE.Group(); kol.userData.hareketli = true; kol.position.set(-4.6, 0, -3.1);
+    kol.add(silindir(0.75, 1.5, M.alu, 0, 0.1, 0, 'y', 28)); kol.add(silindir(0.4, 0.2, M.celik, 0, 0.92, 0, 'y', 20));
+    const s = new THREE.Shape(); s.moveTo(0, -0.75); s.lineTo(5.6, -0.16); s.lineTo(5.6, 0.16); s.lineTo(0, 0.75); s.closePath();
+    const kg = new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: false }); kg.rotateX(-PI / 2);
+    kol.add(ag(kg, M.alu, 0, 0.72, 0)); kol.add(kutu(0.5, 0.16, 0.34, M.siyahPar, 5.7, 0.74, 0)); kol.add(kutu(1.9, 0.5, 2.4, M.bakir, -1.3, 0.2, 0, 0.2));
+    g.add(kol); g.add(kutu(3, 1.7, 3.6, M.celik, -5.4, 0, -3.1, 0.2).translateY(-0.45));
+    const kap = new THREE.Group(); kap.userData.hareketli = true;
+    kap.add(levha(14.7, 10.2, 0.2, 0.4, [], M.celik).rotateX(-PI / 2).translateZ(1.0));
+    const et = doku(1000, 700, (x) => { x.fillStyle = '#fff'; x.fillRect(0, 0, 1000, 700); x.fillStyle = '#1f8a5b'; x.fillRect(0, 0, 1000, 170); x.fillStyle = '#fff'; x.font = `800 100px ${YAZI}`; x.fillText('SABİT DİSK', 40, 118); x.textAlign = 'right'; x.fillText('2 TB', 960, 118); x.textAlign = 'left'; x.fillStyle = '#1b2733'; x.font = `600 52px ${YAZI}`; x.fillText('HDD · 7200 devir/dakika', 40, 260); x.fillText('Bağlantı: SATA', 40, 340); for (let i = 0; i < 60; i++) if (rast() > 0.35) x.fillRect(40 + i * 11, 420, 3 + rast() * 6, 130); x.font = `600 44px ${YAZI}`; x.fillText('Düşürme, sarsma!', 40, 630); });
+    kap.add(etiketYuzey(10, 7, et, 0.6, 1.215, 0, -PI / 2, 0, 0)); for (const [a, b] of [[-6.8, -4.5], [6.8, -4.5], [-6.8, 4.5], [6.8, 4.5], [0, -4.7], [0, 4.7]]) kap.add(silindir(0.24, 0.1, M.celikMat, a, 1.22, b, 'y', 12));
+    g.add(kap);
+    const p = parca('hdd', kasa, g, { patlat: [2, 0, 17], sec: { p: [-2, 6, 23], r: [0.85, 0, 0], az: 0, el: 14, yak: 1.35 } });
+    p.kapak = kap; p.kapakTaban = kap.position.clone(); p.tabla = tabla; p.kol = kol;
+  }
+  // kasa fanları
+  {
+    const g = new THREE.Group();
+    const on = (y) => { const f = fan(12, 2.5, { cerceve: M.siyahMat, pervane: M.kanatAcik }); f.rotation.y = -PI / 2; f.position.set(18.9, y, 0.6); return f; };
+    const t = new THREE.Group(); tasinan(t); t.add(on(33.4)); g.add(t); g.add(on(20.6));
+    const a = fan(12, 2.5, { cerceve: M.siyahMat, pervane: M.kanatAcik }); a.rotation.y = -PI / 2; a.position.set(-20, 37.4, 3.4); g.add(a);
+    parca('fanlar', kasa, g, { patlat: [0, 0, 16], sec: { p: [-6, 0, 20], r: [0, 1.0, 0], az: 0, el: 6, yak: 1.35 } });
+  }
+  // kablolar
+  {
+    const g = new THREE.Group();
+    const demet = (nokta, n, r, mat, yay = 0.36, eksen = 'y') => { for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * yay; g.add(boru(nokta.map((v, k) => { const w = v.clone(); w[eksen] += o * (k === 0 ? 0.6 : 1); w.z += (i % 2) * 0.16; return w; }), r, mat, 40, 6)); } };
+    const cik = (z) => V(-6.6, 5.8, z);
+    demet([cik(-2), V(-3, 6.4, -4), V(1.6, 13, -7.2), V(5.4, 22, -7.6), V(6.2, 32, -6.4), V(5.0, 35.5, -5.2), V(2.8, 35.5, -5.6)], 8, 0.17, M.siyah, 0.5);
+    demet([cik(-1), V(-2.6, 9, -4), V(-0.2, 12.5, -2), V(1.6, 17, 3), V(2.4, 23, 7), V(0.9, 26.3, 6.6), V(0.9, 26.1, 5.4)], 5, 0.16, M.siyah, 0.34, 'x');
+    demet([V(3.9, 20.4, -6.6), V(6, 20, -5), V(5, 13.6, -2.5), V(1.4, 8, 0), V(0.4, 4.4, 0.8), V(2, 3.5, 0.8)], 1, 0.26, M.kirmizi);
+    demet([cik(0.4), V(-3.4, 4.6, 1), V(-0.6, 3, 2), V(0.8, 3.2, 2.2), V(2, 3.5, 2.2)], 4, 0.14, M.sari, 0.26, 'z');
+    g.add(kutu(0.9, 5.2, 1.1, M.siyahMat, 2.65, 35.5, -5.5, 0.08)); g.add(kutu(1.9, 0.9, 1, M.siyahMat, 0.95, 26.2, 5.7, 0.08));
+    g.add(kutu(0.9, 0.5, 1.5, M.kirmizi, 2.1, 3.5, 0.8, 0.08)); g.add(kutu(0.9, 0.5, 2.2, M.siyahMat, 2.1, 3.5, 2.4, 0.08));
+    parca('kablolar', kasa, g, { patlat: [0, 0, 0], sec: { p: [0, 0, 7], az: 16, el: 8, yak: 1.2 }, ayrilirkenGizle: true });
+  }
+
+  // ---------------- ÇEVRE BİRİMLERİ (kullanıcı +x tarafında oturur) ----------------
+  {
+    const g = new THREE.Group(); g.position.set(-6, 0, -50); g.rotation.y = PI / 2 - 0.1;
+    g.add(kutu(24, 1, 18, M.siyahMat, 0, -0.9, -3, 0.4)); g.add(kutu(5, 26, 2, M.grafit, 0, 11, -7.5, 0.6)); g.add(kutu(9, 9, 3, M.grafit, 0, 23, -5.6, 0.6));
+    g.add(kutu(56, 33.6, 2.2, M.siyahMat, 0, 26, -3, 0.7, 3));
+    const e = etiketYuzey(53.6, 30.2, ekranDokusu(1600, 900), 0, 26.4, -1.88, 0, 0, 0, { roughness: 0.25 }); e.material.emissive = new THREE.Color('#ffffff'); e.material.emissiveMap = e.material.map; e.material.emissiveIntensity = 0.55; e.material.color.set('#777'); g.add(e);
+    g.add(kutu(1.4, 0.2, 0.1, M.isikYesil, 25, 10.1, -1.86));
+    parca('monitor', cevre, g, { sec: { p: [3, 1, 0], r: [0, 0, 0], az: 78, el: 8, yak: 1.12 } });
+  }
+  {
+    const g = new THREE.Group(); g.position.set(32, -1.3, -40); g.rotation.y = PI / 2;
+    const B = 1.9, sat = [[['Esc', 1], ['_', 1], ...[1, 2, 3, 4].map((i) => ['F' + i, 1]), ['_', 0.5], ...[5, 6, 7, 8].map((i) => ['F' + i, 1]), ['_', 0.5], ...[9, 10, 11, 12].map((i) => ['F' + i, 1])], ...TR_SATIR];
+    const ek = [['PrtSc', 'ScrLk', 'Pause'], ['Ins', 'Home', 'PgUp'], ['Del', 'End', 'PgDn'], ['_', '_', '_'], ['_', '↑', '_'], ['←', '↓', '→']];
+    const sayi = [['_', '_', '_', '_'], ['Num', '/', '*', '-'], ['7', '8', '9', '+'], ['4', '5', '6', '+'], ['1', '2', '3', 'Ent'], ['0', '0', ',', 'Ent']];
+    const tam = sat.map((s, i) => [...s, ['_', 0.4], ...ek[i].map((t) => [t, 1]), ['_', 0.4], ...(i === 5 ? [['0', 2], [',', 1], ['Ent', 1]] : sayi[i].map((t) => [t, 1]))]);
+    const k = klavyeCiz(tam, B, 2, 1.75, M.siyah, '#f2f5f7', 0.7); const [G, Y] = k.userData.olcu; k.position.set(-G / 2, 0, -Y / 2);
+    g.add(kutu(G + 1.4, 1.1, Y + 1.4, M.siyahMat, 0, 0.55, 0, 0.4)); g.add(k);
+    parca('klavye', cevre, g, { sec: { p: [0, 7, 0], r: [0, 0, 0.5], az: 90, el: 34, yak: 1.12 } });
+  }
+  {
+    const g = new THREE.Group(); g.position.set(32, -1.35, -72);
+    const ge = new THREE.SphereGeometry(1, 40, 28, 0, PI * 2, 0, PI / 2); ge.scale(6, 3.6, 3.3);
+    const po = ge.attributes.position; for (let i = 0; i < po.count; i++) { const x = po.getX(i); po.setZ(i, po.getZ(i) * (1 - 0.1 * Math.cos(x / 6 * PI))); po.setY(i, po.getY(i) * (1 - 0.16 * (x / 6))); } ge.computeVertexNormals();
+    g.add(ag(ge, M.siyah)); g.add(kutu(4.6, 0.14, 0.12, M.gri, 3.2, 2.55, 0, 0.04).rotateZ(-0.42)); g.add(silindir(0.85, 0.7, M.turuncu, 3.1, 2.35, 0, 'z', 28));
+    g.add(boru([V(5.8, 0.5, 0), V(-6, 0.3, 0), V(-7, 0.3, 0)], 0.01, M.siyah, 4, 4)); 
+    parca('fare', cevre, g, { sec: { p: [0, 6, 0], r: [0, 0, 0.35], az: 122, el: 40, yak: 1.6 } });
+  }
+  return { kasa, cevre };
+}
+
+// ===== 03-laptop.js =====
+// Laptop. Dik dururken: x genişlik, z- menteşe tarafı, z+ kullanıcı tarafı, y yukarı.
+// İç parçalar "ic" grubunda, alttan bakışa göre yerleştirildi: x sağ, y tabandan dışarı.
+const LK = 1.7; // gövde kalınlığı
+function laptopKur(kok) {
+  const don = new THREE.Group(); kok.add(don);           // ters çevirme
+  const govde = new THREE.Group(); don.add(govde);
+  const kapakMil = new THREE.Group(); kapakMil.position.set(0, LK - 0.1, -11); govde.add(kapakMil);
+  const ic = new THREE.Group(); ic.rotation.z = PI; ic.position.y = LK; govde.add(ic); // ic.y: 0 üst kasa, 1.7 alt kapak
+  const W = 33, D = 22.6;
+
+  // üst kasa (avuç içi yüzeyi + kenarlar)
+  {
+    const g = new THREE.Group();
+    const ust = levha(W, D, 0.14, 1, [{ x: 0, y: 3.5, g: 29.4, h: 10.4 }, { x: 0, y: -6.6, g: 10.6, h: 6.8 }], M.laptop, 10); ust.rotation.x = -PI / 2; ust.position.y = LK - 0.14; g.add(ust);
+    const ken = (w, d, x, z) => g.add(kutu(w, LK - 0.2, d, M.laptop, x, (LK - 0.2) / 2 + 0.12, z, 0.05, 1));
+    ken(W - 1.6, 0.22, 0, D / 2 - 0.11); ken(W - 8, 0.22, 0, -D / 2 + 0.11);
+    // yan duvarlar: bağlantı yerleri açık
+    for (const s of [-1, 1]) { ken(0.22, 11.4, s * (W / 2 - 0.11), 4.6); g.add(kutu(0.22, 0.42, 9.6, M.laptop, s * (W / 2 - 0.11), LK - 0.35, -5.6)); g.add(kutu(0.22, 0.4, 9.6, M.laptop, s * (W / 2 - 0.11), 0.32, -5.6)); g.add(kutu(0.22, 0.8, 0.8, M.laptop, s * (W / 2 - 0.11), 0.9, -10.4)); for (const z of [-0.9, -9.9]) g.add(kutu(0.22, 0.75, z < -5 ? 0.5 : 0.8, M.laptop, s * (W / 2 - 0.11), 0.85, z)); }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(silindir(0.95, LK - 0.2, M.laptop, sx * (W / 2 - 0.98), (LK - 0.2) / 2 + 0.12, sz * (D / 2 - 0.98), 'y', 28));
+    // içten görünen magnezyum taban ve vida yerleri
+    g.add(levha(W - 0.5, D - 0.5, 0.05, 0.8, [], M.laptopKoyu).rotateX(-PI / 2).translateZ(LK - 0.32));
+    for (const [x, z] of [[-15, -9.6], [0, -10.2], [15, -9.6], [-15, 9.6], [0, 10.3], [15, 9.6], [-15, 0.3], [15, 0.3]]) { g.add(silindir(0.42, 1, M.laptopKoyu, x, 0.75, z, 'y', 18)); g.add(silindir(0.2, 0.06, M.siyahPar, x, 0.24, z, 'y', 12)); }
+    for (const z of [-0.2]) g.add(kutu(29, 0.5, 0.16, M.laptopKoyu, 0, 1.1, z + 0.6));
+    for (const s of [-1, 1]) g.add(silindir(0.42, 4.6, M.grafit, s * 11.4, LK - 0.1, -11, 'x', 24));
+    parca('l-govde', govde, g, { sabit: true, gorunmezAd: true, patlat: [0, 0, 0], sec: { az: 0, el: 30, yak: 1.1 } });
+  }
+  // klavye
+  {
+    const g = new THREE.Group();
+    const B = 1.9, fn = [['Esc', 1.25], ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => ['F' + i, 1]), ['Güç', 1.75]];
+    const son = [['Ctrl', 1.25], ['Fn', 1], ['Win', 1], ['Alt', 1.25], ['', 5.5], ['AltGr', 1.25], ['Ctrl', 1], ['←', 1], ['↕', 1], ['→', 0.75]];
+    const k = klavyeCiz([fn, ...TR_SATIR.slice(0, 4), son], B, 1.68, 0.3, M.siyah, '#f2f5f7', 0.22); const [G, Y] = k.userData.olcu;
+    k.position.set(-G / 2, 0, -Y / 2); g.add(k); g.add(kutu(29.3, 0.06, 10.3, M.siyahMat, 0, 0.03, 0));
+    g.position.set(0, LK - 0.2, -3.5);
+    parca('l-klavye', govde, g, { sec: { p: [0, 6, 2], r: [0.55, 0, 0], az: 0, el: 34, yak: 1.12 } });
+  }
+  // dokunmatik yüzey
+  {
+    const g = new THREE.Group(); g.position.set(0, LK - 0.12, 6.6);
+    g.add(levha(10.4, 6.6, 0.1, 0.35, [], malz('#a7aeb6', 0.35, 0.3), 10).rotateX(-PI / 2)); g.add(kutu(10, 0.08, 6.2, M.pcb, 0, -0.06, 0));
+    parca('l-dokunmatik', govde, g, { sec: { p: [0, 5, 3], r: [0.55, 0, 0], az: 0, el: 34, yak: 1.5 } });
+  }
+  // ekran kapağı
+  {
+    const g = new THREE.Group(); // kapak kapalıyken: gövdenin üstünde, z 0..22.4
+    g.add(levha(W, 22.4, 0.16, 1, [], M.laptop, 10).rotateX(-PI / 2).translateZ(0.44).translateY(-11.3));
+    g.add(levha(W - 0.3, 22.1, 0.34, 0.9, [], M.siyahMat, 10).rotateX(-PI / 2).translateZ(0.1).translateY(-11.3));
+    const e = etiketYuzey(30.6, 19.1, ekranDokusu(1600, 1000), 0, 0.09, 11.4, PI / 2, 0, 0, { roughness: 0.25 }); e.material.emissive = new THREE.Color('#fff'); e.material.emissiveMap = e.material.map; e.material.emissiveIntensity = 0.55; e.material.color.set('#777'); g.add(e);
+    parca('l-ekran', kapakMil, g, { sec: { p: [0, 0, 0], az: 0, el: 8, yak: 1.15 }, sabit: true });
+  }
+  {
+    const g = new THREE.Group();
+    g.add(silindir(0.34, 0.06, M.siyahPar, 0, 0.09, 21.6, 'y', 28)); g.add(silindir(0.17, 0.08, malz('#22406a', 0.05, 0.6), 0, 0.085, 21.6, 'y', 24)); g.add(silindir(0.08, 0.07, M.isikYesil, 0.8, 0.085, 21.6, 'y', 12));
+    for (const x of [-1.2, 1.5]) g.add(silindir(0.07, 0.07, M.gri, x, 0.085, 21.6, 'y', 10));
+    parca('l-kamera', kapakMil, g, { sec: { p: [0, 0, 0], az: 0, el: 4, yak: 3.2 }, sabit: true });
+  }
+
+  // ---------------- İÇERİ ----------------
+  // anakart
+  {
+    const g = new THREE.Group(); g.position.y = 0.42;
+    const s = new THREE.Shape(); [[-15.6, 10.2], [8.2, 10.2], [8.2, 8], [9.2, 5], [6.6, 3], [6.6, 0.4], [-15.6, 0.4]].forEach(([x, z], i) => (i ? s.lineTo(x, z) : s.moveTo(x, z))); s.closePath();
+    const eg = new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: false }); eg.rotateX(-PI / 2); g.add(ag(eg, M.pcbMavi));
+    const tex = doku(1500, 600, (x, a, b) => { devre(x, a, b, '#14556f', 'rgba(120,190,215,.32)', 130); x.fillStyle = 'rgba(240,248,252,.92)'; x.font = `700 21px ${YAZI}`; x.fillText('ANAKART', 40, 560); x.fillText('RAM', 372, 72); x.fillText('SSD', 545, 440); });
+    const yg = new THREE.ShapeGeometry(s); const u = yg.attributes.uv, po = yg.attributes.position; for (let i = 0; i < po.count; i++) u.setXY(i, (po.getX(i) + 15.8) / 25, po.getY(i) / 10.4); yg.rotateX(-PI / 2);
+    const yz = etiketYuzey(1, 1, tex, 0, 0.125, 0); yz.geometry = yg; g.add(yz);
+    // RAM yuvaları, küçük yongalar, bobinler
+    for (const z of [-5.95]) { g.add(kutu(7.2, 0.5, 0.5, M.siyah, -6.4, 0.37, z - 3.45, 0.05)); for (const q of [-1, 1]) g.add(kutu(0.25, 0.42, 2.8, M.celik, -6.4 + q * 3.75, 0.33, z - 1.7)); }
+    g.add(kutu(0.5, 0.42, 2.3, M.siyahMat, -7.4, 0.33, -1.8)); g.add(silindir(0.28, 0.42, M.altin, 1.35, 0.33, -1.8, 'y', 14));
+    g.add(kutu(0.5, 0.42, 2.3, M.siyahMat, -14.2, 0.33, -2.2)); g.add(silindir(0.26, 0.42, M.altin, -10.75, 0.33, -2.2, 'y', 14));
+    for (const [x, z, w, d] of [[-11.5, -5.6, 1.1, 1.1], [-13.2, -8.2, 0.9, 0.9], [4.9, -2, 1, 1], [3.2, -1.4, 0.6, 0.6], [-11.4, -8.6, 0.8, 0.6], [4.6, -9.2, 0.8, 0.5], [-1.4, -8.7, 0.6, 0.7]]) g.add(kutu(w, 0.12, d, M.siyahPar, x, 0.18, z));
+    for (let i = 0; i < 5; i++) g.add(kutu(0.7, 0.28, 0.7, M.gri, -1.4, 0.26, -7.8 + i * 0.95, 0.06)); for (let i = 0; i < 4; i++) g.add(kutu(0.7, 0.28, 0.7, M.gri, 1 + i * 0.95, 0.26, -9.3, 0.06));
+    for (let i = 0; i < 80; i++) { const x = -15 + rast() * 21, z = -0.8 - rast() * 9; if (x > -10.6 && x < -2.4 && z < -2.8 || x > -0.5 && x < 4.6 && z < -3.4 || x > -7.6 && x < 1.6 && z > -3.1 || x < -10.5 && z > -3.6) continue; g.add(kutu(0.17, 0.08, 0.1, rast() > 0.5 ? M.krem : M.siyahPar, x, 0.16, z)); }
+    g.add(silindir(0.85, 0.24, malz('#f2c230', 0.6), -12.6, 0.25, -6.9, 'y', 28)); // BIOS pili (kılıflı)
+    g.add(kutu(1.6, 0.35, 0.5, M.krem, -1.4, 0.3, -0.75)); // pil soketi
+    for (const [x, z] of [[-15, -5], [-10.4, -9.7], [-2.2, -9.7], [6, -0.9], [-9.4, -0.9], [7.6, -9.5]]) g.add(silindir(0.24, 0.1, M.celik, x, 0.17, z, 'y', 14));
+    parca('l-anakart', ic, g, { patlat: [0, 2.5, 0], sec: { p: [0, 10, 3], r: [0.5, 0, 0], az: 0, el: 48, yak: 1.12 } });
+  }
+  // işlemci (lehimli)
+  {
+    const g = new THREE.Group(); g.position.set(2, 0.55, -5.6);
+    g.add(kutu(4.2, 0.12, 2.9, M.pcb, 0, 0.06, 0, 0.05)); g.add(kutu(1.9, 0.12, 1.3, malz('#59636f', 0.08, 0.9), -0.5, 0.18, 0)); g.add(kutu(1, 0.1, 0.9, malz('#4b5560', 0.12, 0.9), 1.2, 0.17, 0));
+    for (let i = 0; i < 18; i++) for (const z of [-1.2, 1.2]) g.add(kutu(0.12, 0.07, 0.07, M.krem, -1.85 + i * 0.21, 0.15, z));
+    g.add(etiketYuzey(1.5, 0.7, doku(300, 140, (x) => { x.clearRect(0, 0, 300, 140); x.fillStyle = '#d7dee6'; x.font = `800 58px ${YAZI}`; x.fillText('İŞLEMCİ', 24, 62); x.font = `600 38px ${YAZI}`; x.fillText('+ grafik', 24, 112); }), -0.5, 0.243, 0, -PI / 2, 0, 0, { transparent: true }));
+    parca('l-islemci', ic, g, { patlat: [0, 6, 0], sec: { p: [0, 11, 3], r: [0.6, -0.25, 0], az: 0, el: 48, yak: 1.8 }, kaldir: ['l-sogutma'] });
+  }
+  // soğutma: bakır boru + fan
+  {
+    const g = new THREE.Group();
+    g.add(kutu(4.6, 0.14, 3.3, M.bakir, 2, 0.86, -5.6, 0.05)); for (const [x, z] of [[0, -4.2], [4, -4.2], [0, -7], [4, -7]]) { g.add(kutu(1.3, 0.07, 0.4, M.celik, x + (x ? 0.3 : -0.3), 0.88, z)); g.add(silindir(0.2, 0.12, M.celik, x + (x ? 0.7 : -0.7), 0.93, z, 'y', 14)); }
+    for (const k of [0, 1]) { const b = boru([V(0.2, 1.06, -5.2 - k * 0.9), V(3, 1.06, -5.2 - k * 0.9), V(5.2, 1.06, -5.9 - k * 1.1), V(6.4, 1.06, -8.6 - k * 0.55), V(8.4, 1.06, -9.75 - k * 0.55), V(15, 1.06, -9.75 - k * 0.55)], 0.34, M.bakir, 70, 14); b.scale.y = 0.55; b.position.y = 0.48; g.add(b); }
+    for (let i = 0; i < 40; i++) g.add(kutu(0.06, 0.62, 1.25, M.alu, 8.6 + i * 0.165, 0.62, -10.1));
+    const cev = levha(7.4, 7.2, 0.12, 2.6, [{ x: 0, y: 0, r: 2.3 }], M.grafit, 36); cev.rotation.x = -PI / 2; cev.position.set(11.8, 1.02, -5.7); g.add(cev);
+    const al = levha(7.4, 7.2, 0.08, 2.6, [], M.siyahMat, 24); al.rotation.x = -PI / 2; al.position.set(11.8, 0.3, -5.7); g.add(al);
+    const cp = levha(7.4, 7.2, 0.7, 2.6, [{ x: 0, y: 0.2, r: 3.25 }], M.siyahMat, 36); cp.rotation.x = -PI / 2; cp.position.set(11.8, 0.34, -5.7); g.add(cp);
+    const f = fan(6.5, 0.62, { cerceve: null, kanat: 27, pervane: M.kanat }); f.rotation.x = -PI / 2; f.position.set(11.8, 0.7, -5.7); g.add(f);
+    g.add(boru([V(8.6, 0.6, -4), V(7.4, 0.62, -3), V(6, 0.6, -2.6)], 0.07, M.kirmizi, 20, 6)); g.add(boru([V(8.6, 0.6, -3.8), V(7.4, 0.62, -2.8), V(6, 0.6, -2.4)], 0.07, M.siyah, 20, 6));
+    parca('l-sogutma', ic, g, { patlat: [0, 11, 0], sec: { p: [-4, 10, 3], r: [0.5, 0, 0], az: 0, el: 48, yak: 1.2 } });
+  }
+  // RAM (SO-DIMM)
+  {
+    const cub = (y, z) => { const t = new THREE.Group(); t.position.set(-6.4, y, z); t.add(kutu(6.76, 0.1, 3, M.pcb, 0, 0, 0)); for (let i = 0; i < 4; i++) t.add(kutu(1.15, 0.12, 1.3, M.siyahPar, -2.45 + i * 1.63, 0.1, 0.35)); for (let i = 0; i < 32; i++) if (i !== 12) t.add(kutu(0.13, 0.115, 0.3, M.altin, -3.2 + i * 0.206, 0, -1.34)); t.add(etiketYuzey(3.4, 0.8, doku(560, 130, (x) => { x.fillStyle = '#fff'; x.fillRect(0, 0, 560, 130); x.fillStyle = '#1b2733'; x.font = `800 60px ${YAZI}`; x.fillText('RAM  8 GB', 22, 84); }), 0, 0.17, 0.4, -PI / 2)); return t; };
+    const g = new THREE.Group(); g.position.y = 0; const a = tasinan(cub(0.98, -7.6)); g.add(a);
+    parca('l-ram', ic, g, { patlat: [0, 6, 0], sec: { p: [3, 11, 4], r: [0.55, -0.2, 0], az: 0, el: 48, yak: 1.6 } });
+  }
+  // SSD
+  {
+    const g = new THREE.Group(); g.position.set(-7.4, 0.92, -1.8);
+    g.add(kutu(8, 0.08, 2.2, M.pcb, 4.2, 0, 0)); g.add(kutu(1.2, 0.14, 1.2, M.siyahPar, 1.6, 0.1, 0)); for (const x of [3.7, 6.2]) g.add(kutu(1.6, 0.15, 1.8, M.siyahPar, x, 0.1, 0)); for (let i = 0; i < 16; i++) g.add(kutu(0.35, 0.1, 0.09, M.altin, 0.32, 0, -0.95 + i * 0.127));
+    g.add(etiketYuzey(4.4, 1.2, doku(700, 190, (x) => { x.fillStyle = '#fff'; x.fillRect(0, 0, 700, 190); x.fillStyle = '#2467b3'; x.fillRect(0, 0, 700, 80); x.fillStyle = '#fff'; x.font = `800 58px ${YAZI}`; x.fillText('SSD  512 GB', 24, 60); x.fillStyle = '#1b2733'; x.font = `600 44px ${YAZI}`; x.fillText('M.2 NVMe', 24, 146); }), 5, 0.18, 0, -PI / 2));
+    parca('l-ssd', ic, g, { patlat: [0, 6, 2], sec: { p: [4, 11, 3], r: [0.55, -0.2, 0], az: 0, el: 48, yak: 1.6 } });
+  }
+  // Wi-Fi kartı ve anten telleri
+  {
+    const g = new THREE.Group(); const t = new THREE.Group(); tasinan(t); t.position.set(-14.1, 0.92, -2.2);
+    t.add(kutu(3, 0.08, 2.2, M.pcb, 1.7, 0, 0)); t.add(kutu(1.7, 0.2, 1.7, M.celikMat, 1.7, 0.12, 0, 0.05)); for (let i = 0; i < 16; i++) t.add(kutu(0.3, 0.1, 0.09, M.altin, 0.32, 0, -0.95 + i * 0.127)); for (const z of [-0.55, 0.55]) t.add(silindir(0.13, 0.1, M.altin, 2.9, 0.08, z, 'y', 16));
+    t.add(etiketYuzey(1.4, 0.6, doku(300, 130, (x) => { x.clearRect(0, 0, 300, 130); x.fillStyle = '#2b3138'; x.font = `800 72px ${YAZI}`; x.fillText('Wi-Fi', 40, 92); }), 1.7, 0.225, 0, -PI / 2, 0, 0, { transparent: true, metalness: 0.3 })); g.add(t);
+    for (const [z, m] of [[-0.55, M.siyah], [0.55, M.krem]]) g.add(boru([V(-11.2, 1.05, -2.2 + z), V(-10.6, 1.1, -2.6 + z), V(-10.75, 1.0, -5 + z), V(-10.8, 1.0, -8.6 + z * 0.6), V(-11.4, 0.9, -10.7)], 0.06, m, 40, 6));
+    parca('l-wifi', ic, g, { patlat: [-2, 6, 2], sec: { p: [8, 11, 3], r: [0.6, 0, 0], az: 0, el: 48, yak: 2 } });
+  }
+  // pil
+  {
+    const g = new THREE.Group(); g.position.set(0, 0.86, 5.6);
+    g.add(kutu(22.4, 0.7, 8.2, M.siyahMat, 0, 0, 0, 0.16)); for (let i = 0; i < 4; i++) g.add(kutu(5.2, 0.1, 7.5, M.grafit, -8.25 + i * 5.5, 0.34, 0, 0.05));
+    g.add(etiketYuzey(10.4, 5.2, doku(1040, 520, (x) => { x.fillStyle = '#f7f8f9'; x.fillRect(0, 0, 1040, 520); x.fillStyle = '#1b2733'; x.font = `800 88px ${YAZI}`; x.fillText('LİTYUM-İYON PİL', 36, 110); x.font = `700 56px ${YAZI}`; x.fillText('15,4 V     56 Wh', 36, 204); x.fillStyle = '#f2c230'; x.beginPath(); x.moveTo(100, 264); x.lineTo(180, 412); x.lineTo(20, 412); x.fill(); x.fillStyle = '#1b2733'; x.font = `800 100px ${YAZI}`; x.fillText('!', 86, 400); x.font = `700 46px ${YAZI}`; x.fillText('Delme, bükme, ateşe atma.', 220, 330); x.fillText('Şişmişse kullanma!', 220, 392); }), 0, 0.402, 0, -PI / 2));
+    g.add(boru([V(-1.8, 0.1, -4), V(-1.7, 0.1, -4.8), V(-1.6, 0, -5.6), V(-1.5, -0.1, -6.2)], 0.1, M.kirmizi, 16, 6)); g.add(boru([V(-1.4, 0.1, -4), V(-1.35, 0.1, -4.8), V(-1.3, 0, -5.6), V(-1.3, -0.1, -6.2)], 0.1, M.siyah, 16, 6)); g.add(kutu(1.4, 0.3, 0.5, M.beyaz, -1.4, -0.05, -6.3));
+    for (const x of [-10.9, 10.9]) for (const z of [-3.6, 3.6]) g.add(silindir(0.22, 0.1, M.celik, x, 0.36, z, 'y', 14));
+    parca('l-pil', ic, g, { patlat: [0, 7, 6], sec: { p: [0, 10, 2], r: [0.55, 0, 0], az: 0, el: 48, yak: 1.15 } });
+  }
+  // hoparlörler
+  {
+    const h = (s) => { const t = new THREE.Group(); t.position.set(s * 13.9, 0.75, 5.6); t.add(kutu(3.2, 0.8, 7.4, M.siyah, 0, 0, 0, 0.2)); t.add(levha(2.4, 3.8, 0.06, 0.5, [], M.gri).rotateX(-PI / 2).translateZ(0.4).translateY(-1)); t.add(levha(1.7, 3, 0.05, 0.5, [], M.siyahPar).rotateX(-PI / 2).translateZ(0.44).translateY(-1)); for (let i = 0; i < 5; i++) t.add(kutu(1.8, 0.05, 0.16, M.gri, 0, 0.41, -2.9 + i * 0.4)); return t; };
+    const g = new THREE.Group(); g.add(tasinan(h(1))); g.add(h(-1));
+    g.add(boru([V(-13.2, 0.7, 1.9), V(-12.6, 0.7, 1.2), V(-4, 0.62, 1.2), V(4, 0.62, 1.2), V(12.6, 0.7, 1.2), V(13.2, 0.7, 1.9)], 0.07, M.siyah, 50, 6));
+    parca('l-hoparlor', ic, g, { patlat: [0, 5, 5], sec: { p: [-6, 11, 2], r: [0.6, 0, 0], az: 0, el: 48, yak: 1.6 } });
+  }
+  // yan bağlantılar (USB, HDMI, kulaklık) ve şarj girişi
+  {
+    const g = new THREE.Group();
+    const gir = (s, z, d, h, icRenk) => { g.add(kutu(1.4, h + 0.14, d + 0.14, M.celik, s * 15.8, 0.82, z, 0.04, 1)); g.add(kutu(0.1, h, d, M.siyahPar, s * 16.5, 0.82, z)); if (icRenk) g.add(kutu(0.12, h * 0.3, d * 0.8, icRenk, s * 16.5, 0.92, z)); };
+    gir(-1, -5.0, 1.45, 0.5); gir(-1, -7.0, 1.3, 0.52, M.mavi); gir(1, -3, 1.3, 0.52, M.mavi);
+    g.add(kutu(1.4, 0.6, 0.7, M.siyahMat, 15.8, 0.82, -1.75, 0.05)); g.add(silindir(0.2, 0.12, M.siyahPar, 16.5, 0.82, -1.75, 'x', 20)); g.add(ag(new THREE.TorusGeometry(0.22, 0.05, 8, 24), M.celik, 16.53, 0.82, -1.75, 0, PI / 2, 0));
+    parca('l-portlar', ic, g, { patlat: [0, 3, 0], sec: { p: [0, 0, 0], az: 40, el: 30, yak: 1.05 } });
+  }
+  {
+    const g = new THREE.Group(); g.position.set(-15.7, 0.82, -8.7);
+    g.add(kutu(1.6, 0.62, 1.1, M.siyahMat, 0.1, 0, 0, 0.1)); g.add(kutu(0.14, 0.36, 0.86, M.celik, -0.78, 0, 0, 0.06)); g.add(kutu(0.16, 0.24, 0.72, M.siyahPar, -0.8, 0, 0, 0.05)); g.add(kutu(0.18, 0.06, 0.5, M.altin, -0.8, 0, 0));
+    [[-0.25, M.kirmizi], [0, M.kirmizi], [0.25, M.siyah]].forEach(([z, m]) => g.add(boru([V(0.9, 0, z), V(1.6, 0.05, z + 0.2), V(2.2, 0, z + 0.7), V(2.4, -0.2, z + 1.2)], 0.08, m, 18, 6))); g.add(kutu(0.9, 0.3, 0.5, M.beyaz, 2.4, -0.2, 1.6));
+    parca('l-sarj', ic, g, { patlat: [-4, 5, 0], sec: { p: [6, 10, 3], r: [0.5, -0.7, 0], az: 0, el: 48, yak: 2 } });
+  }
+  // alt kapak
+  {
+    const g = new THREE.Group(); g.position.y = LK - 0.06;
+    const del = []; for (let i = 0; i < 16; i++) for (let j = 0; j < 5; j++) del.push({ x: 8.6 + i * 0.42, y: 3.6 + j * 1.0, g: 0.2, h: 0.75 }); for (const s of [-1, 1]) for (let i = 0; i < 9; i++) del.push({ x: s * 13.9, y: -8.8 + i * 0.36, g: 1.8, h: 0.13 });
+    g.add(levha(W, D, 0.14, 1, del, M.laptop, 10).rotateX(-PI / 2));
+    for (const z of [-9.4, 9.6]) g.add(kutu(z < 0 ? 27 : 12, 0.22, 0.9, M.siyahMat, z < 0 ? -1 : 0, 0.22, z, 0.1)); for (const [x, z] of [[-15, -9.6], [15, -9.6], [-15, 9.6], [0, 10.6], [15, 9.6], [-15, 0.3], [15, 0.3], [0, 0.3]]) g.add(silindir(0.3, 0.06, M.siyahPar, x, 0.15, z, 'y', 18));
+    const p = parca('l-kapak', ic, g, { patlat: [0, 0, 0], sec: { p: [0, 0, 0], az: 0, el: 58, yak: 1.1 }, sabit: true });
+    p.kapakTaban = g.position.clone();
+  }
+  return { don, govde, kapakMil, ic };
+}
+
+// ===== 05-sahne.js =====
+// Sahne: ışık, kamera, animasyon, tıklama, etiketler. 01-03 ile aynı işlevin içinde çalışır.
+const { tuval, alan, etiketEl, cizgiEl, tiklandi, azHareket } = secenek;
+const ZEMIN = '#2f6fb7';
+const R = new THREE.WebGLRenderer({ canvas: tuval, antialias: true, powerPreference: 'high-performance' });
+R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 0.95;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false;
+const sahne = new THREE.Scene(); sahne.background = new THREE.Color(ZEMIN);
+const kam = new THREE.PerspectiveCamera(30, 1, 2, 900);
+const kont = new OrbitControls(kam, tuval);
+kont.enableDamping = !azHareket; kont.dampingFactor = 0.12; kont.rotateSpeed = 0.8; kont.zoomSpeed = 0.9; kont.minDistance = 10; kont.maxDistance = 420; kont.maxPolarAngle = PI * 0.53;
+{
+  const es = new THREE.Scene(); es.background = new THREE.Color('#aebfd2');
+  const q = (w, h, x, y, z, i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.1), new THREE.MeshBasicMaterial({ color: new THREE.Color(i, i, i) })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); };
+  q(8, 8, 0, 9, 1, 4.6); q(5, 8, 9, 3, 5, 2.8); q(5, 8, -9, 3, 5, 1.8); q(20, 20, 0, -9, 0, 0.3);
+  const pm = new THREE.PMREMGenerator(R); sahne.environment = pm.fromScene(es, 0.03).texture; pm.dispose(); sahne.environmentIntensity = 0.62;
+}
+const gunes = new THREE.DirectionalLight('#fff6ea', 1.9); gunes.castShadow = true; gunes.shadow.mapSize.set(2048, 2048); gunes.shadow.normalBias = 0.05; gunes.shadow.bias = -0.0004;
+sahne.add(gunes, gunes.target);
+// antistatik örtü
+const ortu = new THREE.Group(); sahne.add(ortu);
+{
+  const tex = doku(1024, 1024, (x) => {
+    x.fillStyle = ZEMIN; x.fillRect(0, 0, 1024, 1024); x.strokeStyle = 'rgba(255,255,255,.2)'; x.lineWidth = 1.5;
+    for (let i = 0; i <= 32; i++) { x.beginPath(); x.moveTo(i * 32, 0); x.lineTo(i * 32, 1024); x.moveTo(0, i * 32); x.lineTo(1024, i * 32); x.stroke(); }
+    const g = x.createRadialGradient(512, 512, 150, 512, 512, 512); g.addColorStop(0, 'rgba(47,111,183,0)'); g.addColorStop(1, 'rgba(47,111,183,1)'); x.fillStyle = g; x.fillRect(0, 0, 1024, 1024);
+  });
+  const z = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); z.rotation.x = -PI / 2; ortu.add(z);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.32, color: '#0a2342' })); s.rotation.x = -PI / 2; s.position.y = 0.02; s.receiveShadow = true; ortu.add(s);
+}
+
+// ---- iki bilgisayar ----
+const kutup = (a, b) => new THREE.Box3(V(...a), V(...b));
+const DIS_BAKIS = { portlar: { p: [0, 0, 0], az: -64, el: 8, yak: 1.7 }, 'l-portlar': { p: [0, 0, 0], az: 58, el: 14, yak: 1.05 } };
+const NOKTA = { anakart: [15.6, 18.2, 0], 'l-anakart': [-2.5, 0.3, -8.6], kasa: [18, 20, 10], fanlar: [18.9, 36, 6], 'l-klavye': [-9, 0.4, 0], 'l-portlar': [15.8, 0.8, -3], kablolar: [1.8, 14.9, 0.9], ekrankarti: [21, 0.4, 10], yuvalar: [9, 3.5, 1], hdd: [4, 1, 5], 'l-hoparlor': [13.9, 1.1, 6], 'l-sogutma': [8, 1.4, -9.8] };
+const NOKTA_ADIM = [{ 'l-portlar': [-16.4, 0.8, -6], portlar: [-20.6, 30, 9.6] }, { portlar: [-19, 30.8, -3.7] }, { portlar: [-21, 42, -2.9], yuvalar: [4.4, 12.5, 1.1] }];
+const bilgisayar = {
+  masaustu: {
+    zemin: -1.42, ortu: 330, isik: [40, 78, 62], golge: 85,
+    bakis: [{ k: kutup([-22, -1, -78], [40, 48, 11]), az: 62, el: 15 }, { k: kutup([-22, -1, -10], [23, 48, 10]), az: 18, el: 10 }, { k: kutup([-32, -1, -8], [24, 48, 34]), az: 36, el: 15 }],
+    kur(kok) { Object.assign(this, masaustuKur(kok)); },
+  },
+  laptop: {
+    zemin: 0, ortu: 170, isik: [14, 50, 26], golge: 34,
+    bakis: [{ k: kutup([-16.5, 0, -19], [16.5, 21, 11.4]), az: 26, el: 20 }, { k: kutup([-16.5, 0, -11.3], [16.5, 2.4, 11.3]), az: 0, el: 62 }, { k: kutup([-19, 0, -11.3], [16.5, 14, 17]), az: 14, el: 40 }],
+    kur(kok) { Object.assign(this, laptopKur(kok)); },
+  },
+};
+function hazirla(ad) {
+  const b = bilgisayar[ad]; if (b.kok) return b;
+  const once = new Set(parcalar.keys());
+  b.kok = new THREE.Group(); sahne.add(b.kok); b.kur(b.kok); b.kok.visible = false;
+  b.parca = [...parcalar.values()].filter((p) => !once.has(p.id));
+  for (const p of b.parca) { p.gizle = 0; p.ayrik = 0; p.sKaldir = p.kaldir || []; }
+  b.d = ad === 'masaustu' ? { acik: 0, ayrik: 0, cevre: 1 } : { ekran: 1, ters: 0, acik: 0, ayrik: 0 };
+  b.ag = []; b.kok.traverse((o) => { if (o.isMesh) b.ag.push(o); });
+  return b;
+}
+
+// ---- durum ----
+let dur = { mak: 'masaustu', adim: 0, secili: null, akis: null, bul: false, etiket: false, liste: [] }, B = null, uzer = null;
+const secBilgi = (p) => (dur.adim === 0 && DIS_BAKIS[p.id]) || p.sec;
+const donme = (s) => new THREE.Quaternion().setFromEuler(new THREE.Euler(...(s.r || [0, 0, 0])));
+// Animasyon hedefleri. son=true: her şey yerine oturmuş kabul edilir (kamera hedefi için)
+function hedefler(d, son) {
+  const h = {};
+  if (dur.mak === 'masaustu') {
+    h.acik = dur.adim > 0 || dur.akis ? 1 : 0;
+    h.cevre = dur.adim === 0 || dur.akis?.genis ? 1 : 0;
+    h.ayrik = dur.adim === 2 && !dur.akis && !dur.secili && (son || d.acik > 0.6) ? 1 : 0;
+    h.hazir = dur.adim === 0 || son || d.acik > 0.5;
+  } else {
+    const ic = dur.adim > 0 || !!dur.akis, kapali = dur.secili === 'l-kapak';
+    if (ic) { h.ekran = 0; h.ters = son || d.ekran < 0.06 ? 1 : 0; h.acik = !kapali && (son || d.ters > 0.94) ? 1 : 0; }
+    else { h.acik = 0; h.ters = son || d.acik < 0.06 ? 0 : 1; h.ekran = son || d.ters < 0.06 ? 1 : 0; }
+    h.ayrik = dur.adim === 2 && !dur.akis && !dur.secili && (son || d.acik > 0.6) ? 1 : 0;
+    h.hazir = son || (ic ? d.acik > 0.6 : d.ekran > 0.5);
+  }
+  return h;
+}
+function poz() { // değerleri sahneye uygula
+  const d = B.d;
+  if (dur.mak === 'masaustu') {
+    const p = parcalar.get('kasa'), a = d.acik;
+    p.kapak.position.copy(p.kapakTaban).add(V(-58 * yumusak((a - 0.25) / 0.75), 0, 9 * yumusak(a / 0.4)));
+    const o = 1 - yumusak((a - 0.7) / 0.3); p.kapak.scale.setScalar(Math.max(o, 0.001)); p.kapak.visible = o > 0.01;
+    B.cevre.visible = d.cevre > 0.02; B.cevre.position.set(0, 0, -40 * (1 - yumusak(d.cevre))); B.cevre.scale.setScalar(Math.max(0.001, yumusak(d.cevre)));
+  } else {
+    const t = yumusak(d.ters);
+    B.kapakMil.rotation.x = -1.92 * yumusak(d.ekran);
+    B.don.rotation.z = PI * t; B.don.position.y = 2.22 * t + Math.sin(PI * t) * 15;
+    const p = parcalar.get('l-kapak'), a = d.acik;
+    p.grup.position.copy(p.kapakTaban).add(V(0, 11 * yumusak(a / 0.6), -26 * yumusak((a - 0.3) / 0.7)));
+    const o = 1 - yumusak((a - 0.65) / 0.35); p.grup.scale.setScalar(Math.max(o, 0.001)); p.grup.visible = o > 0.01;
+    B.ic.visible = d.ters > 0.02 || dur.secili === 'l-portlar' || d.ekran > 0.9;
+  }
+  for (const p of B.parca) {
+    if (p.id === 'l-kapak') continue;
+    const s = p.sonSec || p.sec, e = p.sabit ? 0 : yumusak(d.ayrik), t = p.sabit ? 0 : yumusak(p.t), pa = p.patlat;
+    p.grup.position.set(p.taban.x + pa[0] * e, p.taban.y + pa[1] * e, p.taban.z + pa[2] * e);
+    const sp = s.p || [0, 0, 0];
+    p.mil.position.set(p.merkez.x + (sp[0] - pa[0] * e) * t, p.merkez.y + (sp[1] - pa[1] * e) * t, p.merkez.z + (sp[2] - pa[2] * e) * t);
+    p.mil.quaternion.identity().slerp(donme(s), t);
+    const g = Math.max(p.gizle, p.ayrilirkenGizle ? e : 0); p.grup.scale.setScalar(Math.max(0.001, 1 - g)); p.grup.visible = g < 0.98;
+  }
+  const h = parcalar.get('hdd');
+  if (h && B === bilgisayar.masaustu) { const t = yumusak((h.t - 0.55) / 0.45); h.kapak.position.copy(h.kapakTaban).add(V(0, 3.2 * t, -9.5 * t)); h.kapak.rotation.x = -0.5 * t; }
+}
+let kayma = 0, soz = 0; // dönen parçaların açısı
+function ilerlet(dt) {
+  let oynuyor = false;
+  const it = (o, k, hed, hiz) => { const f = hed - o[k]; if (Math.abs(f) < 0.002) { if (o[k] !== hed) { o[k] = hed; oynuyor = true; } return; } o[k] = azHareket ? hed : o[k] + Math.sign(f) * Math.min(Math.abs(f), dt * hiz); oynuyor = true; };
+  const h = hedefler(B.d, false);
+  for (const k in B.d) it(B.d, k, h[k], k === 'ters' ? 1.15 : 1.5);
+  const sec = h.hazir ? parcalar.get(dur.secili) : null, gizli = new Set(sec ? sec.sKaldir : []);
+  if (dur.akis) for (const id of dur.akis.p) if (id.endsWith('islemci')) parcalar.get(id).sKaldir.forEach((k) => gizli.add(k));
+  if (dur.akis) dur.akis.p.forEach((k) => gizli.delete(k));
+  let golge = oynuyor;
+  for (const p of B.parca) {
+    it(p, 't', p === sec ? 1 : 0, 1.7); it(p, 'gizle', gizli.has(p.id) ? 1 : 0, 2.6);
+    golge ||= oynuyor;
+    const one = dur.secili ? p.id === dur.secili : dur.akis ? dur.akis.p.includes(p.id) : true;
+    it(p, 'soluk', one ? 0 : 0.86, 2.6);
+    const v = p.id === uzer && !p.t ? 0.28 : 0;
+    if (p.parla) { p.parla = Math.max(0, p.parla - dt * 1.1); oynuyor = true; }
+    it(p, 'vurgu', v, 4);
+    p.uSoluk.value = p.soluk; p.uVurgu.value = Math.max(p.vurgu, (p.parla || 0) * 0.75);
+    if (!p.parla) p.uVRenk.value.copy(VURGU);
+  }
+  const doner = !azHareket && (dur.akis || ['fanlar', 'sogutucu', 'l-sogutma', 'ekrankarti', 'hdd'].includes(dur.secili));
+  if (doner) {
+    kayma += dt * 9; soz += dt; oynuyor = true;
+    if (dur.secili !== 'hdd') for (const f of fanlar) f.rotation.z = kayma;
+    const p = parcalar.get('hdd'); if (p && B.parca.includes(p)) { p.tabla.rotation.y = kayma * 1.6; p.kol.rotation.y = -0.06 + 0.17 * Math.sin(soz * 1.7) * (Math.sin(soz * 0.6) > -0.3 ? 1 : 0.2); }
+  }
+  if (golge) R.shadowMap.needsUpdate = true;
+  return oynuyor;
+}
+
+// ---- kamera ----
+let gecis = null;
+const eksenler = (az, el) => { const a = az * PI / 180, e = el * PI / 180, ileri = V(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)), sag = V(Math.cos(a), 0, -Math.sin(a)); return { ileri, sag, ust: ileri.clone().cross(sag) }; };
+function sigdir(noktalar, az, el, mx, my) { // bütün noktaları kadraja alan hedef ve uzaklık
+  const { ileri, sag, ust } = eksenler(az, el), tv = Math.tan(kam.fov * PI / 360), th = tv * kam.aspect, m = new THREE.Box3().setFromPoints(noktalar).getCenter(V(0, 0, 0));
+  let d = 0;
+  for (let tur = 0; tur < 4; tur++) {
+    d = 0; for (const n of noktalar) { const v = n.clone().sub(m), f = v.dot(ileri); d = Math.max(d, f + Math.abs(v.dot(sag)) / (th * mx), f + Math.abs(v.dot(ust)) / (tv * my)); }
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const n of noktalar) { const v = n.clone().sub(m), f = d - v.dot(ileri), x = v.dot(sag) / f, y = v.dot(ust) / f; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    m.addScaledVector(sag, (x0 + x1) / 2 * d).addScaledVector(ust, (y0 + y1) / 2 * d);
+  }
+  return { hedef: m, d, az, el };
+}
+const koseler = (k) => { const r = []; for (const x of [k.min.x, k.max.x]) for (const y of [k.min.y, k.max.y]) for (const z of [k.min.z, k.max.z]) r.push(V(x, y, z)); return r; };
+function bakisHesapla() {
+  const genis = alan.clientWidth > 760, my = 0.9;
+  if (dur.akis?.genis) { const b = bilgisayar.masaustu.bakis[0]; return sigdir(koseler(b.k), 48, 16, 0.9, 0.84); }
+  const p = parcalar.get(dur.secili);
+  if (p) {
+    // her şey yerine oturmuş hâlini kur, parçanın köşelerini ölç, geri al
+    const yedek = { ...B.d }, tt = B.parca.map((q) => [q, q.t, q.gizle]), h = hedefler(B.d, true);
+    for (const k in B.d) B.d[k] = h[k]; for (const q of B.parca) { q.t = q === p ? 1 : 0; q.gizle = 0; }
+    p.sonSec = secBilgi(p); poz(); B.kok.updateMatrixWorld(true);
+    const y = p.boyut.clone().multiplyScalar(0.5), ns = []; for (const a of [-1, 1]) for (const b of [-1, 1]) for (const c of [-1, 1]) ns.push(p.mil.localToWorld(V(a * y.x, b * y.y, c * y.z)));
+    Object.assign(B.d, yedek); for (const [q, t, g] of tt) { q.t = t; q.gizle = g; } poz();
+    const s = p.sonSec, r = sigdir(ns, s.az, s.el, 0.86, 0.82); r.d *= s.yak || 1.2; return r;
+  }
+  const b = B.bakis[dur.akis ? 1 : dur.adim], yazi = dur.etiket && genis && !dur.bul && !dur.akis;
+  return sigdir(koseler(b.k), b.az, b.el, yazi ? Math.max(0.4, 1 - (dur.adim ? (dur.mak === 'laptop' ? 460 : 400) : 330) / alan.clientWidth) : 0.9, my);
+}
+function kamKoy(g) { const { ileri } = eksenler(g.az, g.el); kont.target.copy(g.hedef); kam.position.copy(g.hedef).addScaledVector(ileri, g.d); kam.lookAt(g.hedef); }
+function kamSimdi() { const v = kam.position.clone().sub(kont.target), d = v.length(); return { hedef: kont.target.clone(), d, el: Math.asin(kis(v.y / d, -1, 1)) * 180 / PI, az: Math.atan2(v.x, v.z) * 180 / PI }; }
+function kamGit(hemen) {
+  const b = bakisHesapla();
+  if (hemen || azHareket) { gecis = null; kamKoy(b); kont.update(); return uyan(); }
+  const a = kamSimdi(); let f = ((b.az - a.az + 540) % 360) - 180; gecis = { a, b: { ...b, az: a.az + f }, t: 0, sure: 0.75 + Math.min(0.7, Math.abs(f) / 180) }; uyan();
+}
+kont.addEventListener('start', () => { gecis = null; }); kont.addEventListener('change', () => uyan());
+
+// ---- "Nasıl çalışır?" akışı ----
+const akisG = new THREE.Group(); akisG.visible = false; sahne.add(akisG);
+const akisMat = new THREE.MeshBasicMaterial({ color: '#ffd23f', toneMapped: false, depthTest: false, transparent: true, opacity: 0.55 }), boncukMat = new THREE.MeshBasicMaterial({ color: '#ff5a1f', toneMapped: false, depthTest: false, transparent: true });
+let akisYol = null, akisBoru = null; const boncuk = Array.from({ length: 9 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), boncukMat); m.renderOrder = 12; akisG.add(m); return m; });
+function noktaDunya(p) { const n = NOKTA_ADIM[dur.adim][p.id] || NOKTA[p.id]; return n ? p.grup.localToWorld(V(...n)) : p.mil.getWorldPosition(V(0, 0, 0)); }
+function akisKur() {
+  if (akisBoru) { akisG.remove(akisBoru); akisBoru.geometry.dispose(); akisBoru = null; }
+  akisG.visible = !!dur.akis; if (!dur.akis) return;
+  const yedek = { ...B.d }, h = hedefler(B.d, true); for (const k in B.d) B.d[k] = h[k]; poz(); B.kok.updateMatrixWorld(true);
+  const [p, q] = dur.akis.p.map((id) => parcalar.get(id)), a = noktaDunya(p), b = noktaDunya(q); Object.assign(B.d, yedek); poz();
+  const lap = dur.mak === 'laptop', u = a.distanceTo(b), o = a.clone().add(b).multiplyScalar(0.5).add(lap ? V(0, 2 + u * 0.3, 0) : V(0, 0, 6 + u * 0.3));
+  akisYol = dur.akis.genis ? new THREE.CatmullRomCurve3([V(-10, 26, 0), V(-26, 26, -2), V(-34, 14, -16), V(-30, 12, -36), V(-16, 22, -48), V(-6, 27, -50)], false, 'centripetal') : new THREE.QuadraticBezierCurve3(a, o, b);
+  const r = lap ? 0.16 : 0.42; akisBoru = new THREE.Mesh(new THREE.TubeGeometry(akisYol, 60, r, 10), akisMat); akisBoru.renderOrder = 11; akisG.add(akisBoru); for (const m of boncuk) m.scale.setScalar(r * 2.1);
+}
+let akisT = 0;
+function akisYuru(dt) { if (!dur.akis || !akisYol) return; akisT += dt * 0.28; boncuk.forEach((m, i) => { const u = (akisT + i / boncuk.length) % 1; akisYol.getPoint(u, m.position); }); }
+
+// ---- etiketler ----
+let etik = [];
+const NS = 'http://www.w3.org/2000/svg';
+function etiketKur() {
+  etiketEl.textContent = ''; cizgiEl.textContent = ''; etik = [];
+  if (!dur.etiket || dur.secili || dur.akis || dur.bul) return;
+  dur.liste.forEach(([id, ad], i) => {
+    if (id === 'l-kapak' || (dur.adim === 2 && parcalar.get(id).ayrilirkenGizle)) return; // bu sırada görünmeyen parçalar
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'et'; b.dataset.id = id;
+    const n = document.createElement('b'), s = document.createElement('span'); n.textContent = i + 1; s.textContent = ad; b.append(n, s); b.setAttribute('aria-label', ad);
+    b.addEventListener('click', () => tiklandi(id)); b.addEventListener('pointerenter', () => { uzer = id; uyan(); }); b.addEventListener('pointerleave', () => { uzer = null; uyan(); });
+    etiketEl.append(b);
+    const c = document.createElementNS(NS, 'path'), d = document.createElementNS(NS, 'circle'); d.setAttribute('r', '5'); cizgiEl.append(c, d);
+    etik.push({ id, b, c, d, w: b.offsetWidth || 150 });
+  });
+}
+const _v = V(0, 0, 0);
+function etiketYerles() {
+  if (!etik.length) return;
+  const W = alan.clientWidth, H = alan.clientHeight, genis = W > 760;
+  etiketEl.classList.toggle('dar', !genis); cizgiEl.style.display = genis ? '' : 'none';
+  for (const e of etik) { const p = parcalar.get(e.id); _v.copy(noktaDunya(p)).project(kam); e.x = (_v.x * 0.5 + 0.5) * W; e.y = (0.5 - _v.y * 0.5) * H; e.var = _v.z < 1; }
+  if (!genis) { // telefonda yalnız numara: üst üste binenleri it
+    for (let t = 0; t < 14; t++) for (let i = 0; i < etik.length; i++) for (let j = i + 1; j < etik.length; j++) { const a = etik[i], b = etik[j], dx = b.x - a.x || 0.1, dy = b.y - a.y, u = Math.hypot(dx, dy); if (u < 36) { const k = (36 - u) / 2 / u; a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k; } }
+    for (const e of etik) e.b.style.transform = `translate(${kis(e.x, 20, W - 20).toFixed(1)}px,${kis(e.y, 20, H - 20).toFixed(1)}px) translate(-50%,-50%)`;
+    return;
+  }
+  const ks = koseler(B.bakis[dur.adim].k).map((k) => (k.project(kam).x * 0.5 + 0.5) * W), x0 = Math.min(...ks), x1 = Math.max(...ks);
+  const sirali = [...etik].sort((a, b) => a.x - b.x), yari = Math.ceil(sirali.length / 2);
+  for (const [sol, grup] of [[true, sirali.slice(0, yari)], [false, sirali.slice(yari)]]) {
+    if (!grup.length) continue;
+    grup.sort((a, b) => a.y - b.y); const ar = Math.min(50, (H - 60) / grup.length), en = Math.max(...grup.map((e) => e.w));
+    let y = 30; for (const e of grup) { e.ly = Math.max(y, kis(e.y, 30, H - 30)); y = e.ly + ar; }
+    y = H - 30; for (const e of [...grup].reverse()) { e.ly = Math.min(e.ly, y); y = e.ly - ar; }
+    const kx = sol ? kis(x0 - 34, en + 10, W) : kis(x1 + 34, 0, W - en - 10);
+    for (const e of grup) {
+      const bx = sol ? kx - e.w : kx; e.b.style.transform = `translate(${bx.toFixed(1)}px,${e.ly.toFixed(1)}px) translateY(-50%)`;
+      e.c.setAttribute('d', `M${kx} ${e.ly.toFixed(1)}L${(kx + (sol ? 18 : -18)).toFixed(1)} ${e.ly.toFixed(1)}L${e.x.toFixed(1)} ${e.y.toFixed(1)}`); e.d.setAttribute('cx', e.x.toFixed(1)); e.d.setAttribute('cy', e.y.toFixed(1));
+    }
+  }
+}
+
+// ---- tıklama ----
+const isin = new THREE.Raycaster(), fareN = new THREE.Vector2(); let bas = null;
+function bul(ev) {
+  const r = tuval.getBoundingClientRect(); fareN.set(((ev.clientX - r.left) / r.width) * 2 - 1, 1 - ((ev.clientY - r.top) / r.height) * 2); isin.setFromCamera(fareN, kam);
+  const izin = new Set(dur.liste.map((l) => l[0]));
+  const ks = isin.intersectObjects(B.ag.filter((o) => { if (!izin.has(o.userData.parca)) return false; for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; }), false);
+  return ks.length ? ks[0].object.userData.parca : null;
+}
+tuval.addEventListener('pointerdown', (e) => { bas = { x: e.clientX, y: e.clientY, z: performance.now(), id: e.pointerId }; });
+tuval.addEventListener('pointerup', (e) => { if (!bas || bas.id !== e.pointerId) return; const k = Math.hypot(e.clientX - bas.x, e.clientY - bas.y); const z = performance.now() - bas.z; bas = null; if (k < 8 && z < 700 && !dur.akis) tiklandi(bul(e), true); });
+let sonHareket = null;
+tuval.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || e.buttons || dur.akis) return; if (!sonHareket) requestAnimationFrame(() => { const id = bul(sonHareket); sonHareket = null; if (id !== uzer) { uzer = id; tuval.style.cursor = id ? 'pointer' : 'grab'; uyan(); } }); sonHareket = e; });
+tuval.addEventListener('pointerleave', () => { if (uzer) { uzer = null; uyan(); } });
+
+// ---- döngü ----
+let istek = false, sonZ = 0, yavas = 0, oran = 2;
+function boyutla() { const w = alan.clientWidth, h = alan.clientHeight; if (!w || !h) return; R.setPixelRatio(Math.min(window.devicePixelRatio || 1, oran)); R.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); cizgiEl.setAttribute('viewBox', `0 0 ${w} ${h}`); }
+function uyan() { if (istek) return; istek = true; sonZ = performance.now(); requestAnimationFrame(kare); }
+function kare(z) {
+  istek = false; const ham = (z - sonZ) / 1000, dt = kis(ham, 0.001, 0.05); sonZ = z;
+  let surer = ilerlet(dt);
+  if (gecis) { gecis.t += dt / gecis.sure; const k = yumusak(gecis.t), { a, b } = gecis; kamKoy({ hedef: a.hedef.clone().lerp(b.hedef, k), d: ara(a.d, b.d, k), az: ara(a.az, b.az, k), el: ara(a.el, b.el, k) }); if (gecis.t >= 1) gecis = null; surer = true; }
+  if (kont.update()) surer = true;
+  poz(); akisYuru(dt); R.render(sahne, kam); etiketYerles();
+  // yavaş aygıtta çözünürlüğü düşür
+  if (surer && ham > 0.045) yavas++; else if (yavas) yavas--;
+  if (yavas > 25 && oran > 1) { oran = oran > 1.5 ? 1.5 : 1; yavas = 0; boyutla(); }
+  if (surer && !istek) { istek = true; requestAnimationFrame(kare); }
+}
+boyutla();
+new ResizeObserver(() => { boyutla(); if (B) { etiketKur(); kamGit(true); } }).observe(alan);
+tuval.addEventListener('webglcontextrestored', () => { R.shadowMap.needsUpdate = true; uyan(); });
+
+return {
+  hazirla,
+  goster(yeni) {
+    const e = dur; dur = { ...dur, ...yeni }; uzer = null;
+    const ilk = !B || e.mak !== dur.mak;
+    if (ilk) {
+      if (B) B.kok.visible = false; B = hazirla(dur.mak); B.kok.visible = true;
+      ortu.position.y = B.zemin; ortu.scale.set(B.ortu, 1, B.ortu); ortu.position.z = dur.mak === 'masaustu' ? -20 : 0;
+      gunes.position.set(...B.isik); const c = gunes.shadow.camera; Object.assign(c, { left: -B.golge, right: B.golge, top: B.golge, bottom: -B.golge, near: 1, far: 260 }); c.updateProjectionMatrix(); R.shadowMap.needsUpdate = true;
+    }
+    const p = parcalar.get(dur.secili); if (p) p.sonSec = secBilgi(p);
+    poz(); akisKur(); etiketKur(); kamGit(ilk);
+  },
+  parlat(id, renk) { const p = parcalar.get(id); if (p) { p.parla = 1; p.uVRenk.value.set(renk); uyan(); } },
+  yakinlas(k) { gecis = null; const g = kamSimdi(); g.d = kis(g.d * k, kont.minDistance, kont.maxDistance); kamKoy(g); kont.update(); uyan(); },
+  sifirla() { kamGit(false); },
+  ic: { THREE, sahne, kam, R, parcalar, get B() { return B; }, bul, kare, noktaDunya, etik: () => etik },
+};
+}
+
+// ===== 06-arayuz.js =====
+// Arayüz: sekmeler, adımlar, bilgi paneli, "Nasıl çalışır?" ve "Parçayı bul".
+const $ = (id) => document.getElementById(id);
+const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const durum = { mak: 'masaustu', adim: 0, secili: null, akis: -1, bul: null, etiket: true };
+const gorulen = new Set();
+let sahne3 = null;
+const mk = () => MAKINE[durum.mak];
+const idler = () => (durum.adim === 0 ? mk().dis : mk().ic);
+const yansit = () => {
+  const akis = durum.akis >= 0 ? AKIS[durum.mak][durum.akis] : null;
+  sahne3?.goster({ mak: durum.mak, adim: durum.adim, secili: durum.secili, akis, bul: !!durum.bul, etiket: durum.etiket, liste: idler().map((id) => [id, ICERIK[id].ad]) });
+};
+function ciz() {
+  for (const m of ['masaustu', 'laptop']) $('m-' + m).setAttribute('aria-pressed', durum.mak === m);
+  [0, 1, 2].forEach((i) => { const b = $('a' + i); if (durum.adim === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  $('etiket').setAttribute('aria-pressed', durum.etiket); $('akis').setAttribute('aria-pressed', durum.akis >= 0); $('bul').setAttribute('aria-pressed', !!durum.bul);
+  $('akis').disabled = $('bul').disabled = $('etiket').disabled = !sahne3;
+  panelCiz();
+}
+function panelCiz() {
+  const p = $('panel'), x = durum.bul ? bulPanel() : durum.akis >= 0 ? akisPanel() : durum.secili ? parcaPanel(durum.secili) : listePanel();
+  p.innerHTML = x; p.scrollTop = 0;
+}
+const bolum = (b, m) => (m ? `<div><dt>${b}</dt><dd>${m}</dd></div>` : '');
+function listePanel() {
+  const l = idler(), n = l.filter((id) => gorulen.has(id)).length;
+  return `<div class="bas"><h2>${mk().ad}${durum.adim ? 'ün içi'.replace('ün', durum.mak === 'laptop' ? 'un' : 'nün') : ''}</h2><p>${mk().giris[durum.adim]}</p></div>
+  ${durum.adim ? `<p class="uyari"><b>Güvenlik.</b> ${mk().uyari}</p>` : ''}
+  <p class="ilerleme"><span>${n} / ${l.length} parça incelendi</span><i><u style="width:${(n / l.length) * 100}%"></u></i></p>
+  <ol class="liste">${l.map((id, i) => `<li><button type="button" data-sec="${id}"><b>${i + 1}</b><span>${ICERIK[id].ad}<small>${ICERIK[id].teknik}</small></span>${gorulen.has(id) ? '<em>Görüldü</em>' : ''}</button></li>`).join('')}</ol>`;
+}
+function parcaPanel(id) {
+  const c = ICERIK[id], l = idler(), i = l.indexOf(id), karsi = id.startsWith('l-') ? 'Masaüstünde' : 'Laptopta';
+  return `<div class="bas"><div class="ust"><span class="no">${i + 1}<small> / ${l.length}</small></span><button type="button" class="kapat" data-is="kapat">Listeye dön</button></div>
+  <h2>${c.ad}</h2><p class="teknik">${c.teknik}</p></div>
+  <p class="is">${c.is}</p><p class="benzet">${c.benzet}</p>
+  <dl>${bolum('Nasıl tanırsın?', c.yer)}${bolum('Alırken neye bakılır?', c.al)}${bolum('Bozulursa ne olur?', c.boz)}</dl>
+  <details class="soru"><summary><small>Sınıfa sor</small>${c.soru}</summary><p>${c.cevap}</p></details>
+  ${c.esi ? `<div class="fark"><h3>${karsi} nasıl?</h3><p>${c.fark}</p><button type="button" data-git="${c.esi}">${karsi}kini göster: ${ICERIK[c.esi].ad}</button></div>` : ''}
+  <nav class="gez" aria-label="Parçalar arasında gezin"><button type="button" data-is="onceki">Önceki</button><button type="button" class="ana" data-is="sonraki">Sonraki parça</button></nav>`;
+}
+function akisPanel() {
+  const a = AKIS[durum.mak], s = a[durum.akis], son = durum.akis === a.length - 1;
+  return `<div class="bas"><div class="ust"><span class="no">${durum.akis + 1}<small> / ${a.length}</small></span><button type="button" class="kapat" data-is="kapat">Çık</button></div>
+  <h2>${s.b}</h2><p class="teknik">Güç düğmesine basınca neler olur?</p></div>
+  <p class="yol"><span>${ICERIK[s.p[0]].ad}</span><svg viewBox="0 0 34 14" aria-label="ile"><path d="M0 7h30M24 1l7 6-7 6"/></svg><span>${ICERIK[s.p[1]].ad}</span></p>
+  <p class="is">${s.m}</p>
+  <ol class="adimlar">${a.map((q, i) => `<li><button type="button" data-akis="${i}" ${i === durum.akis ? 'aria-current="step"' : ''}>${q.b}</button></li>`).join('')}</ol>
+  <nav class="gez" aria-label="Adımlar"><button type="button" data-is="onceki" ${durum.akis ? '' : 'disabled'}>Önceki</button><button type="button" class="ana" data-is="${son ? 'bastan' : 'sonraki'}">${son ? 'Baştan izle' : 'Sonraki adım'}</button></nav>`;
+}
+function bulPanel() {
+  const b = durum.bul;
+  if (b.i >= b.soru.length) return `<div class="bas"><h2>${b.ilk} / ${b.soru.length}</h2><p>parçayı ilk denemede buldunuz.</p></div>
+    ${b.zor.length ? `<p class="is">Yeniden bakılacaklar:</p><ul class="zor">${b.zor.map((id) => `<li>${ICERIK[id].ad}</li>`).join('')}</ul>` : '<p class="is">Hepsi ilk seferde doğru.</p>'}
+    <nav class="gez"><button type="button" data-is="kapat">Listeye dön</button><button type="button" class="ana" data-is="yeniden">Yeniden oyna</button></nav>`;
+  const id = b.soru[b.i];
+  return `<div class="bas"><div class="ust"><span class="no">${b.i + 1}<small> / ${b.soru.length}</small></span><button type="button" class="kapat" data-is="kapat">Çık</button></div>
+  <h2>Parçayı bul</h2><p class="teknik">İpucunu okuyun, modelde doğru parçaya tıklayın.</p></div>
+  <p class="is ipucu">${ICERIK[id].ipucu}</p>
+  <p class="sonuc ${b.bitti ? 'dogru' : b.yanlis ? 'yanlis' : ''}" role="status">${b.mesaj || ''}</p>
+  <nav class="gez">${b.bitti ? `<button type="button" class="ana" data-is="sonraki">${b.i + 1 < b.soru.length ? 'Sonraki ipucu' : 'Sonucu gör'}</button>` : '<button type="button" data-is="goster">Göster</button>'}</nav>
+  <p class="puan">İlk denemede bulunan: <b>${b.ilk}</b></p>`;
+}
+// ---- işlemler ----
+function sec(id) {
+  if (id) { durum.akis = -1; durum.bul = null; gorulen.add(id); const m = id.startsWith('l-') ? 'laptop' : 'masaustu'; if (m !== durum.mak) { makine(m, id); return; } if (!idler().includes(id)) durum.adim = MAKINE[m].dis.includes(id) ? 0 : 1; }
+  durum.secili = id || null; ciz(); yansit(); $('duyur').textContent = id ? ICERIK[id].ad : '';
+}
+function makine(m, id = null) {
+  const degis = m !== durum.mak; durum.mak = m; durum.akis = -1; durum.bul = null; durum.secili = null;
+  if (degis && !id) durum.adim = 0;
+  try { history.replaceState(null, '', '#' + m); } catch { /* adres değişmezse sorun değil */ }
+  if (id) return sec(id);
+  ciz(); yansit();
+}
+function adim(i) { durum.adim = i; durum.akis = -1; durum.bul = null; durum.secili = null; ciz(); yansit(); }
+function akis(i) { durum.akis = i; durum.bul = null; durum.secili = null; if (i >= 0 && !durum.adim) durum.adim = 1; ciz(); yansit(); }
+function karistir(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function bulBasla() {
+  if (!durum.adim) durum.adim = 1; durum.akis = -1; durum.secili = null;
+  const haric = ['l-kapak', 'kasa']; durum.bul = { soru: karistir(mk().ic.filter((id) => !haric.includes(id))), i: 0, ilk: 0, yanlis: 0, bitti: false, mesaj: '', zor: [] }; ciz(); yansit();
+}
+function bulTikla(id) {
+  const b = durum.bul; if (!id || b.bitti || b.i >= b.soru.length) return; const d = b.soru[b.i];
+  // işlemci soğutucunun altında durur: soğutucuya tıklamak bu soruda yanlış sayılmaz
+  if (d.endsWith('islemci') && /sogut/.test(id)) { b.mesaj = 'Çok yaklaştınız: tam bunun altında.'; durum.secili = null; bulGoster(false); return; }
+  if (id === d) { if (!b.yanlis) b.ilk++; else b.zor.push(d); b.bitti = true; b.mesaj = `Doğru: ${ICERIK[d].ad}. ${ICERIK[d].is}`; sahne3?.parlat(id, '#1fbf63'); }
+  else { b.yanlis++; b.mesaj = `Bu değil. Tıkladığınız parça: ${ICERIK[id].ad}.`; sahne3?.parlat(id, '#e0322a'); }
+  panelCiz();
+}
+function bulGoster(pes) {
+  const b = durum.bul, d = b.soru[b.i]; b.bitti = true; if (pes) { b.zor.push(d); b.mesaj = `${ICERIK[d].ad}. ${ICERIK[d].is}`; } else { if (!b.yanlis) b.ilk++; else b.zor.push(d); b.mesaj = `Doğru, tam bunun altında: ${ICERIK[d].ad}. ${ICERIK[d].is}`; }
+  durum.secili = d; panelCiz(); yansit(); sahne3?.parlat(d, '#1fbf63');
+}
+function git(y) {
+  if (durum.bul) { const b = durum.bul; if (y > 0 && b.bitti) { b.i++; b.yanlis = 0; b.bitti = false; b.mesaj = ''; const v = durum.secili; durum.secili = null; panelCiz(); if (v) yansit(); } return; }
+  if (durum.akis >= 0) { const n = durum.akis + y; if (n >= 0 && n < AKIS[durum.mak].length) akis(n); return; }
+  const l = idler(), i = l.indexOf(durum.secili); sec(l[i < 0 ? (y > 0 ? 0 : l.length - 1) : (i + y + l.length) % l.length]);
+}
+function kapat() { durum.akis = -1; durum.bul = null; durum.secili = null; ciz(); yansit(); }
+$('panel').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; const { sec: s, git: g, akis: a, is } = b.dataset;
+  if (s) sec(s); else if (g) sec(g); else if (a) akis(+a);
+  else ({ kapat, onceki: () => git(-1), sonraki: () => git(1), bastan: () => akis(0), yeniden: bulBasla, goster: () => bulGoster(true) })[is]?.();
+  if (is === 'sonraki' || is === 'onceki' || is === 'bastan') ($('panel').querySelector(`[data-is="${is}"]:not([disabled])`) || $('panel').querySelector('.ana'))?.focus({ preventScroll: true });
+});
+$('m-masaustu').onclick = () => durum.mak !== 'masaustu' && makine('masaustu'); $('m-laptop').onclick = () => durum.mak !== 'laptop' && makine('laptop');
+[0, 1, 2].forEach((i) => { $('a' + i).onclick = () => adim(i); });
+$('etiket').onclick = () => { durum.etiket = !durum.etiket; ciz(); yansit(); };
+$('akis').onclick = () => (durum.akis >= 0 ? kapat() : akis(0)); $('bul').onclick = () => (durum.bul ? kapat() : bulBasla());
+$('yakin').onclick = () => sahne3?.yakinlas(0.8); $('uzak').onclick = () => sahne3?.yakinlas(1.25); $('ortala').onclick = () => sahne3?.sifirla();
+const kok = document.documentElement;
+$('buyut').onclick = () => { const v = kok.classList.toggle('buyuk'); $('buyut').setAttribute('aria-pressed', v); try { localStorage.setItem('yazi', v ? '1' : ''); } catch { /* */ } };
+try { if (localStorage.getItem('yazi')) { kok.classList.add('buyuk'); $('buyut').setAttribute('aria-pressed', 'true'); } } catch { /* */ }
+if (document.fullscreenEnabled) { $('tam').hidden = false; $('tam').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : kok.requestFullscreen()).catch(() => { $('tam').hidden = true; }); document.addEventListener('fullscreenchange', () => { $('tam').textContent = document.fullscreenElement ? 'Tam ekrandan çık' : 'Tam ekran'; }); }
+document.addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'ArrowRight') { git(1); e.preventDefault(); } else if (e.key === 'ArrowLeft') { git(-1); e.preventDefault(); } else if (e.key === 'Escape' && (durum.secili || durum.bul || durum.akis >= 0)) kapat();
+});
+addEventListener('hashchange', () => { const m = location.hash.slice(1); if (MAKINE[m] && m !== durum.mak) makine(m); });
+if (MAKINE[location.hash.slice(1)]) durum.mak = location.hash.slice(1);
+ciz();
+
+// ---- üç boyutlu sahneyi yükle ----
+const bekle = () => new Promise((r) => setTimeout(r, 30));
+(async () => {
+  const yaz = (t) => { $('yukTxt').textContent = t; };
+  try {
+    yaz('Üç boyutlu çizim kitaplığı indiriliyor…');
+    const [THREE, o, r] = await Promise.all([import('three'), import('three/addons/controls/OrbitControls.js'), import('three/addons/geometries/RoundedBoxGeometry.js'),
+      Promise.race([Promise.all(['600', '700', '800'].map((w) => document.fonts?.load(`${w} 20px "Atkinson Hyperlegible Next"`, 'AĞİŞ'))).catch(() => 0), new Promise((c) => setTimeout(c, 2500))])]);
+    yaz('Bilgisayar kuruluyor…'); await bekle();
+    const s = sahneKur(THREE, o.OrbitControls, r.RoundedBoxGeometry, { tuval: $('tuval'), alan: $('alan'), etiketEl: $('etiketler'), cizgiEl: $('cizgiler'), azHareket, tiklandi: (id, tuvalden) => { if (durum.bul) { if (tuvalden) bulTikla(id); } else if (id !== durum.secili) sec(id); } });
+    s.hazirla(durum.mak); sahne3 = s; $('yuk').hidden = true; ciz(); yansit();
+    $('tuval').addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
+  } catch (h) {
+    console.error(h); $('yuk').classList.add('hata');
+    yaz('Üç boyutlu görünüm bu tarayıcıda açılamadı. Parçaların anlatımını yandaki listeden okuyabilirsiniz. Sayfayı Chrome, Edge, Firefox ya da Safari’nin güncel sürümünde yeniden deneyin.');
+  }
+})();
+</script>
+</body>
+</html>
